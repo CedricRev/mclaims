@@ -40,6 +40,17 @@ public final class StandingTracker {
                 location.getBlockX(), location.getBlockY(), location.getBlockZ());
     }
 
+    public void put(UUID playerId, StandingState state) {
+        if (playerId == null) {
+            return;
+        }
+        if (state == null) {
+            this.cache.remove(playerId);
+        } else {
+            this.cache.put(playerId, state);
+        }
+    }
+
     public void remove(UUID playerId) {
         if (playerId != null) {
             this.cache.remove(playerId);

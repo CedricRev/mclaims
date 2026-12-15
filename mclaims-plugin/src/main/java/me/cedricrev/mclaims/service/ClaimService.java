@@ -195,7 +195,8 @@ public final class ClaimService {
             return ClaimResult.fail(ClaimResult.Status.WORLD_DISABLED);
         }
         Settings.ClaimRules rules = settings.claims();
-        if (!adminClaim) {
+        boolean isAdmin = adminClaim || ownerId == null;
+        if (!isAdmin) {
             if (bounds.width() < rules.minWidth() || bounds.length() < rules.minWidth()
                     || bounds.area() < rules.minArea()) {
                 return ClaimResult.fail(ClaimResult.Status.TOO_SMALL);
@@ -210,14 +211,14 @@ public final class ClaimService {
             return ClaimResult.fail(ClaimResult.Status.OVERLAPS);
         }
 
-        if (!adminClaim && rules.minimumClaimDistance() > 0) {
+        if (!isAdmin && rules.minimumClaimDistance() > 0) {
             ClaimResult distCheck = checkMinimumDistance(ownerId, bounds, Set.of(), rules.minimumClaimDistance());
             if (!distCheck.isSuccess()) {
                 return distCheck;
             }
         }
 
-        if (!adminClaim && checkLimits) {
+        if (!isAdmin && checkLimits) {
             long needed = bounds.area();
             int available = remainingBlocks(ownerId);
             if (needed > available) {
@@ -225,7 +226,7 @@ public final class ClaimService {
             }
         }
 
-        UUID finalOwner = adminClaim ? null : ownerId;
+        UUID finalOwner = isAdmin ? null : ownerId;
         ClaimCreateEvent preEvent = new ClaimCreateEvent(finalOwner, null, bounds.toSnapshot());
         this.eventDispatcher.accept(preEvent);
         if (preEvent.isCancelled()) {
