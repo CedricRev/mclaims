@@ -12,6 +12,7 @@ import me.cedricrev.mclaims.storage.ClaimStore;
 import me.cedricrev.mclaims.storage.PlayerStore;
 import me.cedricrev.mclaims.storage.Tables;
 import me.cedricrev.mclaims.tool.ToolMatcher;
+import me.cedricrev.mseries.core.bedrock.BedrockBridge;
 import me.cedricrev.mseries.core.config.ConfigFile;
 import me.cedricrev.mseries.core.player.NameResolver;
 import me.cedricrev.mseries.core.scheduler.Scheduler;
@@ -34,6 +35,7 @@ public final class MClaimsPlugin extends JavaPlugin {
     private ClaimService claimService;
     private StandingTracker standingTracker;
     private ToolMatcher toolMatcher;
+    private BedrockBridge bedrockBridge;
     private MClaimsAPI api;
 
     @Override
@@ -62,6 +64,7 @@ public final class MClaimsPlugin extends JavaPlugin {
 
         this.standingTracker = new StandingTracker(this.claimService);
         this.toolMatcher = new ToolMatcher(() -> this.settings.tools());
+        this.bedrockBridge = BedrockBridge.create();
         this.api = new ApiBridge(this.claimService, this.standingTracker, this.toolMatcher);
 
         MClaimsProvider.register(this.api);
@@ -129,6 +132,10 @@ public final class MClaimsPlugin extends JavaPlugin {
 
     public ToolMatcher toolMatcher() {
         return this.toolMatcher;
+    }
+
+    public BedrockBridge bedrockBridge() {
+        return this.bedrockBridge;
     }
 
     public MClaimsAPI api() {

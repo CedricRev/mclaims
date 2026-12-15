@@ -7,6 +7,10 @@ description: Cross-play GUI and Form land claiming with 3D subdivisions and Grie
 authors: [CedricRev]
 dependencies:
   server:
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true
     floodgate:
       load: BEFORE
       required: false

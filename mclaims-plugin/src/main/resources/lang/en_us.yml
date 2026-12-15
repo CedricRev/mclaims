@@ -50,6 +50,11 @@ hud:
   enter-admin: "<gold>Entered <white><name></white></gold>"
   leave: "<gray>Left <white><name></white></gray>"
 
+hints:
+  use-touch: "Tap and hold"
+  use-controller: "Press LT/L2"
+  use-mouse: "Right-click"
+
 menus:
   hub-title: "<gold>MClaims Hub</gold>"
   claim-title: "<gold>Claim: <name></gold>"

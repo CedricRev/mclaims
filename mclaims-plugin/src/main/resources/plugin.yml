@@ -5,7 +5,7 @@ api-version: '1.21'
 folia-supported: true
 description: Cross-play GUI and Form land claiming with 3D subdivisions and GriefPrevention migration
 authors: [CedricRev]
-softdepend: [floodgate, PlaceholderAPI, Vault, BlueMap, WorldGuard, Nexo, Oraxen, ItemsAdder]
+softdepend: [Geyser-Spigot, floodgate, PlaceholderAPI, Vault, BlueMap, WorldGuard, Nexo, Oraxen, ItemsAdder]
 permissions:
   mclaims.use:
     description: Create, manage, trust and resize your own claims
