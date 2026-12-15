@@ -1,0 +1,230 @@
+# MClaims configuration. Reload with /mclaims reload.
+
+storage:
+  # sqlite, mysql or mariadb. Restart to change.
+  type: sqlite
+  table-prefix: "mclaims_"
+  sqlite:
+    file: mclaims.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: mclaims
+    username: ""
+    password: ""
+    pool-size: 6
+    properties:
+      useSSL: false
+
+# World modes: SURVIVAL (claims enabled) or DISABLED (no claims allowed).
+# Worlds not listed here default to default-world-mode.
+default-world-mode: SURVIVAL
+worlds:
+  world:
+    mode: SURVIVAL
+    name: "Overworld"
+  world_nether:
+    mode: SURVIVAL
+    name: "Nether"
+  world_the_end:
+    mode: SURVIVAL
+    name: "The End"
+
+claims:
+  min-width: 5
+  min-area: 100
+  extend-into-ground: 5
+  max-depth: -2147483648
+  # 0 = unlimited claims per player.
+  max-claims-per-player: 0
+  allow-3d-subdivisions: true
+  allow-nested-subdivisions: true
+  max-nesting-depth: 3
+  allow-merge: true
+  # Minimum blocks between different players' top-level claims. 0 = disabled.
+  minimum-claim-distance: 0
+  # Automatic claim radius when a player with no claims places their first chest. 0 = disabled.
+  auto-chest-claim-radius: 4
+  # Allow managing claims remotely from the My Claims menu.
+  remote-management: true
+  # Max characters for custom claim names.
+  max-name-length: 32
+
+blocks:
+  initial-blocks: 500
+  accrued-per-hour: 100
+  max-accrued-default: 80000
+  # Highest matching permission tier overrides max-accrued-default. -1 = unlimited.
+  max-accrued-tiers:
+    - permission: mclaims.max-blocks.tier1
+      limit: 120000
+    - permission: mclaims.max-blocks.tier2
+      limit: 200000
+    - permission: mclaims.max-blocks.unlimited
+      limit: -1
+  # Minutes of inactivity before AFK accrual percent applies. 0 = disabled.
+  afk-idle-minutes: 0
+  afk-accrual-percent: 0
+  abandon-return-ratio: 1.0
+  # Optional Vault economy purchase/sell prices per block. 0.0 = disabled.
+  purchase-cost: 0.0
+  sell-value: 0.0
+
+expiration:
+  check-interval-minutes: 60
+  chest-claim-days: 30
+  unused-claim-days: 30
+  # 0 = never expire active claims.
+  inactive-days: 0
+  exempt-total-blocks: 10000
+  exempt-bonus-blocks: 5000
+
+tools:
+  claim-tool:
+    material: GOLDEN_SHOVEL
+    # false = any item of the material above works (classic GriefPrevention).
+    # true = only items tagged with the PDC key below work as the claim tool.
+    require-pdc: false
+    # Only used when require-pdc is true. false = any material carrying the PDC key works.
+    match-material-with-pdc: false
+    pdc-key: "mclaims:claim_tool"
+    # true = one tool handles claiming (right-click), inspecting (left-click), and Hub (sneak + right-click).
+    combined-inspect: false
+    give-button-enabled: true
+    scroll-resize-enabled: true
+    sneak-use-opens-hub: true
+  inspect-tool:
+    enabled: true
+    material: STICK
+    require-pdc: false
+    match-material-with-pdc: false
+    pdc-key: "mclaims:inspect_tool"
+
+teleport:
+  enabled: true
+  warmup-seconds: 3
+  cooldown-seconds: 5
+  cancel-on-damage: true
+  cancel-on-move: false
+  combat-lock-seconds: 10
+  safe-landing-radius: 5
+  trapped-cooldown-seconds: 300
+  allow-trapped-in-admin-claims: false
+
+protection:
+  prevent-theft: true
+  hoppers-require-build-trust: false
+  prevent-buttons-switches: true
+  lock-wooden-doors: false
+  lock-trapdoors: false
+  lock-fence-gates: true
+  lectern-reading-requires-access: true
+  villager-trading-requires-trust: true
+  signs-require-build-trust: false
+  ender-pearls-require-access: true
+  refund-denied-ender-pearls: true
+  raid-triggers-require-build: true
+  protect-creatures: true
+  protect-horses: true
+  protect-donkeys: true
+  protect-llamas: true
+  piston-movement: CLAIMS_ONLY
+  block-claim-explosions: true
+  fire-spreads-in-claims: false
+  fire-damages-in-claims: false
+  protect-players-in-claims: true
+  protect-players-in-admin-claims: true
+  # Minimum seconds between repeating identical denial notifications per player.
+  denial-throttle-seconds: 5
+  send-denials-to-actionbar: true
+  # Future-proof override lists (namespaced keys like minecraft:chest). Unknown keys are safely skipped.
+  extra-containers: []
+  extra-access-blocks: []
+  extra-protected-entities: []
+  ignored-blocks: []
+
+flags:
+  max-greeting-length: 64
+  # Flags players are allowed to toggle inside Claim Settings.
+  player-editable:
+    explosions: true
+    wither-explosions: true
+    fire-spread: true
+    mob-griefing: true
+    pvp: false
+    allow-neighbors: true
+    boundary-alerts: true
+    greeting: true
+    farewell: true
+
+visuals:
+  border-particle: END_ROD
+  corner-particle: FLAME
+  pillar-height: 4
+  duration-seconds: 30
+  nearby-radius: 64
+  enter-leave-actionbar: true
+
+commands:
+  # Canonical /mclaims ... is always registered.
+  # Disable alias groups or individual command names if another plugin uses them.
+  short-aliases:
+    enabled: true
+  legacy-gp-aliases:
+    enabled: true
+  disabled-aliases: []
+
+locale:
+  default-locale: "en_us"
+  per-player-locale: true
+
+integrations:
+  floodgate:
+    enabled: true
+    use-gamertag-display: true
+    use-forms: true
+  placeholderapi:
+    enabled: true
+    standing-placeholders: true
+    # Only activates when GriefPrevention is not installed.
+    griefprevention-compat: true
+    hud-labels:
+      wilderness: "<gray>Wilderness</gray>"
+      own_claim: "<green>Your Claim</green>"
+      own_subdivision: "<green>Your Subdivision</green>"
+      trusted_claim: "<aqua>Trusted Claim</aqua>"
+      trusted_subdivision: "<aqua>Trusted Subdivision</aqua>"
+      other_claim: "<red>Protected Claim</red>"
+      other_subdivision: "<red>Protected Subdivision</red>"
+      admin_claim: "<gold>Admin Claim</gold>"
+      admin_subdivision: "<gold>Admin Subdivision</gold>"
+  bluemap:
+    enabled: true
+    layer-label: "Claims"
+    default-hidden: false
+    player-claim-color: "#3b82f6"
+    admin-claim-color: "#f59e0b"
+  vault:
+    enabled: true
+  worldguard:
+    enabled: true
+
+sounds:
+  claim-created:
+    key: "entity.player.levelup"
+    volume: 0.8
+    pitch: 1.3
+  claim-abandoned:
+    key: "block.note_block.bass"
+    volume: 0.8
+    pitch: 0.8
+  trust-updated:
+    key: "entity.experience_orb.pickup"
+    volume: 0.9
+    pitch: 1.2
+  action-denied:
+    key: "block.note_block.bass"
+    volume: 0.7
+    pitch: 0.7
+
+config-version: 1

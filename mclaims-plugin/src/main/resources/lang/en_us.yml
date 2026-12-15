@@ -1,0 +1,74 @@
+# Default English locale for MClaims. Drop additional files like lang/es_es.yml for per-player client locales.
+
+prefix: "<gray>[<gold>MClaims</gold>]</gray> "
+
+general:
+  reloaded: "<green>MClaims configuration reloaded.</green>"
+  no-permission: "<red>You do not have permission to do that.</red>"
+  player-only: "<red>This command can only be used in-game.</red>"
+  world-disabled: "<red>Claims are disabled in this world.</red>"
+  not-in-claim: "<red>You are not standing inside a claim.</red>"
+  not-owner: "<red>You do not own or manage this claim.</red>"
+
+claims:
+  created: "<green>Created claim <white><name></white> (<width>x<length>, <area> blocks).</green>"
+  abandoned: "<yellow>Abandoned claim <white><name></white>. Refunded <green>+<refund></green> claim blocks.</yellow>"
+  resized: "<green>Resized claim <white><name></white> to <width>x<length> (<area> blocks).</green>"
+  merged: "<green>Merged claims into <white><name></white> (<width>x<length>, <area> blocks).</green>"
+  renamed: "<green>Renamed claim to <white><name></white>.</green>"
+  transferred: "<green>Transferred claim to <white><target></white>.</green>"
+  not-enough-blocks: "<red>You need <needed> more claim blocks (you have <available>).</red>"
+  too-small: "<red>Claim is too small. Minimum size is <min_width>x<min_width> and <min_area> blocks.</red>"
+  overlaps: "<red>That area overlaps an existing claim.</red>"
+  too-close: "<red>That area is too close to another player's claim (minimum distance: <distance> blocks).</red>"
+  max-claims-reached: "<red>You have reached the maximum number of claims (<max>).</red>"
+  outside-parent: "<red>Subdivisions must stay completely inside their parent claim.</red>"
+  max-nesting: "<red>Maximum subdivision nesting depth (<max>) reached.</red>"
+
+trust:
+  granted: "<green>Granted <white><level></white> trust to <white><target></white> in <white><claim></white>.</green>"
+  revoked: "<yellow>Removed trust for <white><target></white> in <white><claim></white>.</yellow>"
+  revoked-all: "<yellow>Cleared all trust entries in <white><claim></white>.</yellow>"
+  level:
+    none: "None"
+    neighbor: "Neighbor"
+    access: "Visitor"
+    container: "Container"
+    build: "Builder"
+    manage: "Manager"
+    owner: "Owner"
+
+denials:
+  no-build: "<red>You do not have build permission in <owner>'s claim.</red>"
+  no-container: "<red>You do not have container access in <owner>'s claim.</red>"
+  no-access: "<red>You do not have access in <owner>'s claim.</red>"
+  pvp-protected: "<red>PvP is disabled inside this claim.</red>"
+
+hud:
+  enter-own: "<green>Entered your claim: <white><name></white></green>"
+  enter-other: "<yellow>Entered <owner>'s claim: <white><name></white></yellow>"
+  enter-admin: "<gold>Entered <white><name></white></gold>"
+  leave: "<gray>Left <white><name></white></gray>"
+
+menus:
+  hub-title: "<gold>MClaims Hub</gold>"
+  claim-title: "<gold>Claim: <name></gold>"
+  visiting-title: "<gold><owner>'s Claim: <name></gold>"
+  my-claims-title: "<gold>My Claims</gold>"
+  trust-title: "<gold>Trusted in <name></gold>"
+  resize-title: "<gold>Resize: <name></gold>"
+  settings-title: "<gold>Settings: <name></gold>"
+  abandon-title: "<red>Abandon <name>?</red>"
+
+bedrock-forms:
+  menus:
+    hub-title: "MClaims Hub"
+    claim-title: "Claim: <name>"
+    visiting-title: "<owner>'s Claim: <name>"
+    my-claims-title: "My Claims"
+    trust-title: "Trusted in <name>"
+    resize-title: "Resize: <name>"
+    settings-title: "Settings: <name>"
+    abandon-title: "Abandon <name>?"
+
+config-version: 1

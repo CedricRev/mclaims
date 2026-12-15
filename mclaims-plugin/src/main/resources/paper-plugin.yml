@@ -1,0 +1,74 @@
+name: MClaims
+version: '${version}'
+main: me.cedricrev.mclaims.MClaimsPlugin
+api-version: '1.21'
+folia-supported: true
+description: Cross-play GUI and Form land claiming with 3D subdivisions and GriefPrevention migration
+authors: [CedricRev]
+dependencies:
+  server:
+    floodgate:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    BlueMap:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    WorldGuard:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Nexo:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Oraxen:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    ItemsAdder:
+      load: BEFORE
+      required: false
+      join-classpath: true
+permissions:
+  mclaims.use:
+    description: Create, manage, trust and resize your own claims
+    default: true
+  mclaims.subdivide:
+    description: Create 2D and 3D subdivisions inside your claims
+    default: true
+  mclaims.merge:
+    description: Merge two of your own claims
+    default: true
+  mclaims.teleport:
+    description: Teleport to your own claims
+    default: true
+  mclaims.trapped:
+    description: Escape a claim when stuck
+    default: true
+  mclaims.scrollresize:
+    description: Resize claims using live scroll resize
+    default: true
+  mclaims.admin:
+    description: Admin claims, ignore claims, delete, transfer, adjust blocks, import and reload
+    default: op
+  mclaims.*:
+    description: All MClaims permissions
+    default: op
+    children:
+      mclaims.use: true
+      mclaims.subdivide: true
+      mclaims.merge: true
+      mclaims.teleport: true
+      mclaims.trapped: true
+      mclaims.scrollresize: true
+      mclaims.admin: true

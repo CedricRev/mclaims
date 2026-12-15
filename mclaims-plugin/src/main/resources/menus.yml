@@ -1,0 +1,179 @@
+# MClaims UI theme configuration. Reload with /mclaims reload.
+# Works out of the box with no resource pack. Enable java.pack or bedrock.pack for custom server packs.
+
+ui:
+  java:
+    # auto = Java 1.21.6+ Dialog + Chest fallback | chest = always Chest GUI | dialog = prefer Dialog
+    mode: auto
+    pack:
+      # true = apply custom chest titles, item-models, custom-model-data, custom-item IDs and slot layouts.
+      enabled: false
+      filler:
+        material: GRAY_STAINED_GLASS_PANE
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      screens:
+        hub:
+          rows: 3
+          title: ""
+          slots: {}
+        claim-detail:
+          rows: 3
+          title: ""
+          slots: {}
+        visiting:
+          rows: 3
+          title: ""
+          slots: {}
+        my-claims:
+          rows: 4
+          title: ""
+          slots: {}
+        trust-list:
+          rows: 4
+          title: ""
+          slots: {}
+        resize:
+          rows: 3
+          title: ""
+          slots: {}
+        settings:
+          rows: 3
+          title: ""
+          slots: {}
+
+  bedrock:
+    enabled: true
+    # Delay in ticks between chained Bedrock forms to prevent client flicker.
+    chain-delay-ticks: 5
+    pack:
+      # false = plain Cumulus forms (no resource pack required).
+      # true = inject layout and style markers for custom Bedrock JSON-UI packs.
+      enabled: false
+      layouts:
+        hub: "§r§0§a§r"
+        list: "§r§0§b§r"
+        detail: "§r§0§c§r"
+        confirm: "§r§0§d§r"
+      styles:
+        tile: "§r§5§0§r"
+        tab: "§r§5§1§r"
+        tab-selected: "§r§5§2§r"
+        primary: "§r§5§3§r"
+        secondary: "§r§5§4§r"
+        danger: "§r§5§5§r"
+        back: "§r§5§6§r"
+        chip: "§r§5§7§r"
+
+  icons:
+    claim-here:
+      java:
+        material: GOLDEN_SHOVEL
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/gold_shovel"
+        pack-texture: "textures/mclaims/claim_here"
+    my-claims:
+      java:
+        material: MAP
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/map_filled"
+        pack-texture: "textures/mclaims/my_claims"
+    trust:
+      java:
+        material: PLAYER_HEAD
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/totem"
+        pack-texture: "textures/mclaims/trust"
+    resize:
+      java:
+        material: PISTON
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/blocks/piston_top_normal"
+        pack-texture: "textures/mclaims/resize"
+    teleport:
+      java:
+        material: ENDER_PEARL
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/ender_pearl"
+        pack-texture: "textures/mclaims/teleport"
+    settings:
+      java:
+        material: COMPARATOR
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/comparator"
+        pack-texture: "textures/mclaims/settings"
+    subdivisions:
+      java:
+        material: OAK_FENCE
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/blocks/planks_oak"
+        pack-texture: "textures/mclaims/subclaims"
+    merge:
+      java:
+        material: ANVIL
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/blocks/anvil_top_damaged_0"
+        pack-texture: "textures/mclaims/merge"
+    nearby:
+      java:
+        material: SPYGLASS
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/spyglass"
+        pack-texture: "textures/mclaims/nearby"
+    trapped:
+      java:
+        material: COMPASS
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/compass_item"
+        pack-texture: "textures/mclaims/trapped"
+    abandon:
+      java:
+        material: BARRIER
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/blocks/barrier"
+        pack-texture: "textures/mclaims/abandon"
+    back:
+      java:
+        material: ARROW
+        item-model: ""
+        custom-model-data: 0
+        custom-item: ""
+      bedrock:
+        texture: "textures/items/arrow"
+        pack-texture: "textures/mclaims/back"
+
+config-version: 1

@@ -1,0 +1,27 @@
+subprojects {
+    group = "me.cedricrev"
+    version = "0.1.0" + (findProperty("devBuild")?.let { "-dev+$it" } ?: "")
+
+    repositories {
+        mavenCentral()
+        maven("https://hub.spigotmc.org/nexus/content/repositories/public/")
+        maven("https://libraries.minecraft.net/")
+        maven("https://jitpack.io")
+    }
+
+    plugins.withType<JavaPlugin> {
+        extensions.configure<JavaPluginExtension> {
+            toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+        }
+
+        tasks.withType<JavaCompile>().configureEach {
+            options.release.set(21)
+            options.encoding = "UTF-8"
+            options.compilerArgs.add("-parameters")
+        }
+
+        tasks.withType<Test>().configureEach {
+            useJUnitPlatform()
+        }
+    }
+}
