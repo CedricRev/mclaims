@@ -75,6 +75,32 @@ public record ClaimBounds(
         return area() * (long) height();
     }
 
+    public int centerX() {
+        return this.minX + (this.maxX - this.minX) / 2;
+    }
+
+    public int centerZ() {
+        return this.minZ + (this.maxZ - this.minZ) / 2;
+    }
+
+    public boolean isCorner(int x, int z) {
+        return (x == this.minX || x == this.maxX) && (z == this.minZ || z == this.maxZ);
+    }
+
+    public ClaimBounds resizeCorner(int oldX, int oldY, int oldZ, int newX, int newY, int newZ) {
+        int otherX = oldX == this.minX ? this.maxX : this.minX;
+        int otherZ = oldZ == this.minZ ? this.maxZ : this.minZ;
+        if (this.is3d) {
+            int otherY = Math.abs(oldY - this.minY) <= Math.abs(oldY - this.maxY) ? this.maxY : this.minY;
+            return of3d(this.world, otherX, otherY, otherZ, newX, newY, newZ);
+        }
+        return of2d(this.world, otherX, otherZ, newX, newZ, Math.min(this.minY, newY), this.maxY);
+    }
+
+    public String dimensionsLabel() {
+        return this.is3d ? width() + "x" + length() + "x" + height() : width() + "x" + length();
+    }
+
     public int minChunkX() {
         return this.minX >> 4;
     }

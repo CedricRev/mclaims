@@ -28,6 +28,7 @@ public record ClaimResult(
         NOT_TOP_LEVEL,
         SAME_CLAIM,
         NOT_FOUND,
+        NO_PERMISSION,
         CANCELLED
     }
 

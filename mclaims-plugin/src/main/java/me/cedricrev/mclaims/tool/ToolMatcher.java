@@ -53,7 +53,7 @@ public final class ToolMatcher {
     }
 
     public static boolean matches(ItemStack item, ToolSettings.ToolSpec spec) {
-        if (item == null || item.getType().isAir() || spec == null || !spec.enabled()) {
+        if (item == null || isAir(item.getType()) || spec == null || !spec.enabled()) {
             return false;
         }
         boolean materialMatches = item.getType().name().equalsIgnoreCase(spec.materialName());
@@ -80,7 +80,7 @@ public final class ToolMatcher {
     }
 
     private static ItemStack setTag(ItemStack item, NamespacedKey key, boolean present) {
-        if (item == null || item.getType().isAir() || key == null) {
+        if (item == null || isAir(item.getType()) || key == null) {
             return item;
         }
         ItemMeta meta = item.getItemMeta();
@@ -95,6 +95,10 @@ public final class ToolMatcher {
         }
         item.setItemMeta(meta);
         return item;
+    }
+
+    private static boolean isAir(Material material) {
+        return material == null || material == Material.AIR || material == Material.CAVE_AIR || material == Material.VOID_AIR;
     }
 
     private static Material resolveMaterial(String name, Material fallback) {

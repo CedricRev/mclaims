@@ -9,6 +9,9 @@ import me.cedricrev.mclaims.api.MClaimsProvider;
 import me.cedricrev.mclaims.config.MenuTheme;
 import me.cedricrev.mclaims.config.Settings;
 import me.cedricrev.mclaims.locale.LocaleManager;
+import me.cedricrev.mclaims.menu.MenuContext;
+import me.cedricrev.mclaims.menu.MenuController;
+import me.cedricrev.mclaims.menu.Screens;
 import me.cedricrev.mclaims.protection.BlockProtectionListener;
 import me.cedricrev.mclaims.protection.CrossBorderListener;
 import me.cedricrev.mclaims.protection.EntityProtectionListener;
@@ -17,14 +20,21 @@ import me.cedricrev.mclaims.protection.InteractProtectionListener;
 import me.cedricrev.mclaims.protection.ProtectionGuard;
 import me.cedricrev.mclaims.service.BypassRegistry;
 import me.cedricrev.mclaims.service.ClaimService;
+import me.cedricrev.mclaims.service.ScrollResizeSession;
 import me.cedricrev.mclaims.service.StandingListener;
 import me.cedricrev.mclaims.service.StandingTracker;
+import me.cedricrev.mclaims.service.TeleportService;
+import me.cedricrev.mclaims.service.ToolSession;
 import me.cedricrev.mclaims.storage.ClaimStore;
 import me.cedricrev.mclaims.storage.PlayerStore;
 import me.cedricrev.mclaims.storage.Tables;
+import me.cedricrev.mclaims.tool.ClaimToolListener;
 import me.cedricrev.mclaims.tool.ToolMatcher;
+import me.cedricrev.mclaims.visual.BorderVisualizer;
 import me.cedricrev.mseries.core.bedrock.BedrockBridge;
+import me.cedricrev.mseries.core.command.CommandService;
 import me.cedricrev.mseries.core.config.ConfigFile;
+import me.cedricrev.mseries.core.menu.Menus;
 import me.cedricrev.mseries.core.player.NameResolver;
 import me.cedricrev.mseries.core.scheduler.Scheduler;
 import me.cedricrev.mseries.core.storage.Storage;
@@ -38,6 +48,8 @@ public final class MClaimsPlugin extends JavaPlugin {
 
     private final Map<UUID, String> ownerNameCache = new ConcurrentHashMap<>();
     private Scheduler scheduler;
+    private CommandService commandService;
+    private Menus coreMenus;
     private ConfigFile configFile;
     private ConfigFile menusFile;
     private volatile Settings settings;
@@ -51,13 +63,21 @@ public final class MClaimsPlugin extends JavaPlugin {
     private StandingTracker standingTracker;
     private BypassRegistry bypassRegistry;
     private ProtectionGuard protectionGuard;
+    private TeleportService teleportService;
+    private BorderVisualizer borderVisualizer;
     private ToolMatcher toolMatcher;
+    private ToolSession toolSession;
+    private ScrollResizeSession scrollResizeSession;
     private BedrockBridge bedrockBridge;
+    private Screens screens;
+    private MenuController menuController;
     private MClaimsAPI api;
 
     @Override
     public void onEnable() {
         this.scheduler = Scheduler.create(this);
+        this.commandService = CommandService.create(this);
+        this.coreMenus = Menus.create(this, this.scheduler, this.commandService);
         this.configFile = ConfigFile.load(this, "config.yml", "worlds", "blocks.max-accrued-tiers",
                 "integrations.placeholderapi.hud-labels", "sounds");
         this.menusFile = ConfigFile.load(this, "menus.yml", "ui.java.pack.screens", "ui.icons");
@@ -88,8 +108,29 @@ public final class MClaimsPlugin extends JavaPlugin {
                 this.locales,
                 this::resolveDisplayName
         );
+        this.teleportService = new TeleportService(this, this.scheduler, this.claimService, this::settings, this.locales);
+        this.borderVisualizer = new BorderVisualizer(this.scheduler, this.claimService, this::settings);
         this.toolMatcher = new ToolMatcher(() -> this.settings.tools());
+        this.toolSession = new ToolSession();
+        this.scrollResizeSession = new ScrollResizeSession(this.claimService, this.borderVisualizer,
+                this.locales, this::settings);
         this.bedrockBridge = BedrockBridge.create();
+        this.screens = new Screens(this.scheduler, this.coreMenus, this.bedrockBridge, this::menuTheme);
+        MenuContext menuContext = new MenuContext(
+                this.claimService,
+                this.standingTracker,
+                this.teleportService,
+                this.borderVisualizer,
+                this.toolMatcher,
+                this.toolSession,
+                this.scrollResizeSession,
+                this.locales,
+                this.screens,
+                this.nameResolver,
+                this::settings,
+                this::resolveDisplayName
+        );
+        this.menuController = new MenuController(menuContext);
         this.api = new ApiBridge(this.claimService, this.standingTracker, this.toolMatcher);
 
         registerListeners();
@@ -104,6 +145,12 @@ public final class MClaimsPlugin extends JavaPlugin {
         MClaimsProvider.unregister();
         if (this.api != null) {
             getServer().getServicesManager().unregister(MClaimsAPI.class, this.api);
+        }
+        if (this.borderVisualizer != null) {
+            this.borderVisualizer.clearAll();
+        }
+        if (this.teleportService != null) {
+            this.teleportService.cancelAll();
         }
         if (this.scheduler != null) {
             this.scheduler.cancelAll();
@@ -159,10 +206,27 @@ public final class MClaimsPlugin extends JavaPlugin {
         pm.registerEvents(new ExplosionProtectionListener(this.protectionGuard), this);
         pm.registerEvents(new EntityProtectionListener(this.protectionGuard), this);
         pm.registerEvents(new StandingListener(this.standingTracker, this.claimService, this.protectionGuard, this.locales), this);
+        pm.registerEvents(this.screens, this);
+        pm.registerEvents(new ClaimToolListener(
+                this.claimService,
+                this.toolMatcher,
+                this.toolSession,
+                this.scrollResizeSession,
+                this.borderVisualizer,
+                this.locales,
+                this.bedrockBridge,
+                this::settings,
+                this::resolveDisplayName,
+                this.menuController::openContextMenu
+        ), this);
     }
 
     public Scheduler scheduler() {
         return this.scheduler;
+    }
+
+    public CommandService commandService() {
+        return this.commandService;
     }
 
     public Settings settings() {
@@ -201,12 +265,36 @@ public final class MClaimsPlugin extends JavaPlugin {
         return this.protectionGuard;
     }
 
+    public TeleportService teleportService() {
+        return this.teleportService;
+    }
+
+    public BorderVisualizer borderVisualizer() {
+        return this.borderVisualizer;
+    }
+
     public ToolMatcher toolMatcher() {
         return this.toolMatcher;
     }
 
+    public ToolSession toolSession() {
+        return this.toolSession;
+    }
+
+    public ScrollResizeSession scrollResizeSession() {
+        return this.scrollResizeSession;
+    }
+
     public BedrockBridge bedrockBridge() {
         return this.bedrockBridge;
+    }
+
+    public Screens screens() {
+        return this.screens;
+    }
+
+    public MenuController menuController() {
+        return this.menuController;
     }
 
     public MClaimsAPI api() {

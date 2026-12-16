@@ -24,11 +24,14 @@ claims:
   max-claims-reached: "<red>You have reached the maximum number of claims (<max>).</red>"
   outside-parent: "<red>Subdivisions must stay completely inside their parent claim.</red>"
   max-nesting: "<red>Maximum subdivision nesting depth (<max>) reached.</red>"
+  children-outside: "<red>Cannot resize because one or more subdivisions would fall outside.</red>"
 
 trust:
   granted: "<green>Granted <white><level></white> trust to <white><target></white> in <white><claim></white>.</green>"
   revoked: "<yellow>Removed trust for <white><target></white> in <white><claim></white>.</yellow>"
   revoked-all: "<yellow>Cleared all trust entries in <white><claim></white>.</yellow>"
+  player-not-found: "<red>Could not find player <white><target></white>.</red>"
+  search-ambiguous: "<yellow>Multiple players matched: <white><matches></white>. Please enter a more specific name.</yellow>"
   level:
     none: "None"
     neighbor: "Neighbor"
@@ -43,6 +46,47 @@ denials:
   no-container: "<red>You do not have container access in <owner>'s claim.</red>"
   no-access: "<red>You do not have access in <owner>'s claim.</red>"
   pvp-protected: "<red>PvP is disabled inside this claim.</red>"
+
+teleport:
+  disabled: "<red>Claim teleportation is disabled.</red>"
+  combat: "<red>You cannot teleport while in combat (<seconds>s remaining).</red>"
+  cooldown: "<red>Please wait <seconds>s before teleporting again.</red>"
+  warmup: "<yellow>Teleporting in <white><seconds>s</white>...</yellow>"
+  success: "<green>Teleported to <white><name></white>.</green>"
+  no-world: "<red>That claim's world is not loaded.</red>"
+  unsafe: "<red>Could not find a safe landing spot.</red>"
+  failed: "<red>Teleport failed. Please try again.</red>"
+  cancelled-move: "<red>Teleport cancelled because you moved.</red>"
+  cancelled-damage: "<red>Teleport cancelled because you took damage.</red>"
+  not-trapped: "<yellow>You are not standing inside a claim.</yellow>"
+  trapped-admin-denied: "<red>You cannot use stuck escape inside an admin claim.</red>"
+  escaped: "<green>Teleported safely outside the claim.</green>"
+  spawn-set: "<green>Updated this claim's teleport spawn to your location.</green>"
+
+visual:
+  shown: "<green>Highlighting claim borders.</green>"
+  nearby-none: "<yellow>No claims found nearby.</yellow>"
+  nearby-shown: "<green>Highlighting <white><count></white> nearby claim(s).</green>"
+  enabled: "<green>Claim border visuals enabled.</green>"
+  disabled: "<yellow>Claim border visuals disabled.</yellow>"
+
+tool:
+  given: "<green>Added a claim tool to your inventory.</green>"
+  selection-cleared: "<yellow>Cleared your corner selection.</yellow>"
+  corner-selected: "<green>First corner set at <white><x>, <y>, <z></white>. <action> another block to finish.</green>"
+  resize-corner-start: "<yellow>Resizing claim corner. <action> the new corner location.</yellow>"
+  mode-subdivide-2d: "<aqua>Switched tool to 2D subdivision mode. Select two corners inside your claim.</aqua>"
+  mode-subdivide-3d: "<aqua>Switched tool to 3D subdivision mode. Select two corners (including height) inside your claim.</aqua>"
+  inspect-wilderness: "<gray>This block is unclaimed wilderness.</gray>"
+  inspect-claim: "<gold><name></gold> <gray>(Owner: <white><owner></white>, <dims>, <area> blocks, Trust: <white><trust></white>)</gray>"
+
+scroll:
+  started: "<gold>Scroll Resize active (<dims>).</gold> <gray>Scroll hotbar to stretch facing side. Right-click or sneak to confirm, left-click to cancel.</gray>"
+  preview: "<gold><face></gold> <white><dims></white> <gray>(<area> blocks, <yellow><delta></yellow>)</gray>"
+  cancelled: "<yellow>Scroll Resize cancelled.</yellow>"
+
+settings:
+  updated: "<green>Claim settings updated.</green>"
 
 hud:
   enter-own: "<green>Entered your claim: <white><name></white></green>"
