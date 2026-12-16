@@ -6,11 +6,13 @@ plugins {
 dependencies {
     compileOnly(libs.spigot.api)
     compileOnly(libs.brigadier)
+    compileOnly(libs.placeholderapi) { isTransitive = false }
 
     implementation(project(":mclaims-api"))
     implementation(libs.mseries.core)
 
     testImplementation(libs.spigot.api)
+    testImplementation(libs.placeholderapi) { isTransitive = false }
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)

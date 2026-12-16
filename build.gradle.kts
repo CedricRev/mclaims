@@ -7,6 +7,7 @@ subprojects {
         maven("https://hub.spigotmc.org/nexus/content/repositories/public/")
         maven("https://libraries.minecraft.net/")
         maven("https://repo.opencollab.dev/main/")
+        maven("https://repo.extendedclip.com/releases/")
         maven("https://jitpack.io")
     }
 

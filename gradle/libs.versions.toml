@@ -2,6 +2,7 @@
 spigot = "26.3-R0.1-SNAPSHOT"
 brigadier = "1.3.10"
 mseries-core = "v1.6.0"
+placeholderapi = "2.11.6"
 junit = "5.14.4"
 sqlite = "3.53.4.0"
 shadow = "9.6.1"
@@ -10,6 +11,7 @@ shadow = "9.6.1"
 spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot" }
 brigadier = { module = "com.mojang:brigadier", version.ref = "brigadier" }
 mseries-core = { module = "com.github.CedricRev:mseries-core", version.ref = "mseries-core" }
+placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }

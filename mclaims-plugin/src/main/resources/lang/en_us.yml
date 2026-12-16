@@ -12,7 +12,9 @@ general:
 
 claims:
   created: "<green>Created claim <white><name></white> (<width>x<length>, <area> blocks).</green>"
+  auto-chest-created: "<green>Protected your first chest with a <width>x<length> claim (<area> blocks). Use <white>/c</white> to manage it.</green>"
   abandoned: "<yellow>Abandoned claim <white><name></white>. Refunded <green>+<refund></green> claim blocks.</yellow>"
+  abandoned-all: "<yellow>Abandoned <white><count></white> claim(s). Refunded <green>+<refund></green> claim blocks.</yellow>"
   resized: "<green>Resized claim <white><name></white> to <width>x<length> (<area> blocks).</green>"
   merged: "<green>Merged claims into <white><name></white> (<width>x<length>, <area> blocks).</green>"
   renamed: "<green>Renamed claim to <white><name></white>.</green>"
@@ -25,11 +27,15 @@ claims:
   outside-parent: "<red>Subdivisions must stay completely inside their parent claim.</red>"
   max-nesting: "<red>Maximum subdivision nesting depth (<max>) reached.</red>"
   children-outside: "<red>Cannot resize because one or more subdivisions would fall outside.</red>"
+  not-subdivision: "<red>You must be standing inside a subdivision to do that.</red>"
 
 trust:
   granted: "<green>Granted <white><level></white> trust to <white><target></white> in <white><claim></white>.</green>"
   revoked: "<yellow>Removed trust for <white><target></white> in <white><claim></white>.</yellow>"
   revoked-all: "<yellow>Cleared all trust entries in <white><claim></white>.</yellow>"
+  list-summary: "<gray><claim> has <white><count></white> directly trusted entries.</gray>"
+  restrict-on: "<yellow>This subdivision no longer inherits trust from its parent claim.</yellow>"
+  restrict-off: "<green>This subdivision now inherits trust from its parent claim.</green>"
   player-not-found: "<red>Could not find player <white><target></white>.</red>"
   search-ambiguous: "<yellow>Multiple players matched: <white><matches></white>. Please enter a more specific name.</yellow>"
   level:
@@ -75,6 +81,7 @@ tool:
   selection-cleared: "<yellow>Cleared your corner selection.</yellow>"
   corner-selected: "<green>First corner set at <white><x>, <y>, <z></white>. <action> another block to finish.</green>"
   resize-corner-start: "<yellow>Resizing claim corner. <action> the new corner location.</yellow>"
+  mode-basic: "<green>Switched tool back to basic claiming mode.</green>"
   mode-subdivide-2d: "<aqua>Switched tool to 2D subdivision mode. Select two corners inside your claim.</aqua>"
   mode-subdivide-3d: "<aqua>Switched tool to 3D subdivision mode. Select two corners (including height) inside your claim.</aqua>"
   inspect-wilderness: "<gray>This block is unclaimed wilderness.</gray>"
@@ -87,6 +94,35 @@ scroll:
 
 settings:
   updated: "<green>Claim settings updated.</green>"
+
+flags:
+  explosions-on: "<yellow>Explosions are now enabled in this claim.</yellow>"
+  explosions-off: "<green>Explosions are now blocked in this claim.</green>"
+  alerts-on: "<green>Boundary alerts enabled for this claim.</green>"
+  alerts-off: "<yellow>Boundary alerts disabled for this claim.</yellow>"
+
+economy:
+  invalid-amount: "<red>Please enter a positive number of blocks.</red>"
+  buy-disabled: "<red>Buying claim blocks is not enabled on this server.</red>"
+  sell-disabled: "<red>Selling claim blocks is not enabled on this server.</red>"
+  not-enough-money: "<red>You need <white><cost></white> to buy those claim blocks.</red>"
+  not-enough-blocks: "<red>You only have <white><available></white> unused claim blocks available to sell.</red>"
+  failed: "<red>Transaction failed: <reason></red>"
+  bought: "<green>Bought <white><amount></white> claim blocks for <white><cost></white> (Remaining: <green><remaining></green>).</green>"
+  sold: "<green>Sold <white><amount></white> claim blocks for <white><earned></white> (Remaining: <green><remaining></green>).</green>"
+
+admin:
+  mode-2d: "<gold>Switched tool to 2D Admin Claim mode.</gold>"
+  mode-3d: "<gold>Switched tool to 3D Admin Claim mode.</gold>"
+  converted-admin: "<gold>Converted claim #<id> into an Admin Claim.</gold>"
+  converted-basic: "<green>Converted claim #<id> into your Basic Claim.</green>"
+  ignore-on: "<yellow>Now ignoring claim protections.</yellow>"
+  ignore-off: "<green>Now respecting claim protections.</green>"
+  deleted: "<yellow>Deleted claim #<id>.</yellow>"
+  deleted-all: "<yellow>Deleted <white><count></white> claim(s) belonging to <white><target></white>.</yellow>"
+  bonus-adjusted: "<green>Adjusted <white><target></white>'s bonus blocks by <white><delta></white> (Total bonus: <white><total></white>).</green>"
+  accrued-set: "<green>Set <white><target></white>'s accrued blocks to <white><amount></white>.</green>"
+  storage-info: "<gray>Storage backend: <white><type></white> (<claims> claims loaded).</gray>"
 
 hud:
   enter-own: "<green>Entered your claim: <white><name></white></green>"

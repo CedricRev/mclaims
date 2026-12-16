@@ -6,8 +6,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import me.cedricrev.mclaims.api.ApiBridge;
 import me.cedricrev.mclaims.api.MClaimsAPI;
 import me.cedricrev.mclaims.api.MClaimsProvider;
+import me.cedricrev.mclaims.command.AdminCommands;
+import me.cedricrev.mclaims.command.ClaimCommands;
+import me.cedricrev.mclaims.command.CommandRegistrar;
 import me.cedricrev.mclaims.config.MenuTheme;
 import me.cedricrev.mclaims.config.Settings;
+import me.cedricrev.mclaims.hook.HookRegistry;
 import me.cedricrev.mclaims.locale.LocaleManager;
 import me.cedricrev.mclaims.menu.MenuContext;
 import me.cedricrev.mclaims.menu.MenuController;
@@ -18,8 +22,11 @@ import me.cedricrev.mclaims.protection.EntityProtectionListener;
 import me.cedricrev.mclaims.protection.ExplosionProtectionListener;
 import me.cedricrev.mclaims.protection.InteractProtectionListener;
 import me.cedricrev.mclaims.protection.ProtectionGuard;
+import me.cedricrev.mclaims.service.AccrualService;
+import me.cedricrev.mclaims.service.AutoChestClaimListener;
 import me.cedricrev.mclaims.service.BypassRegistry;
 import me.cedricrev.mclaims.service.ClaimService;
+import me.cedricrev.mclaims.service.ExpiryService;
 import me.cedricrev.mclaims.service.ScrollResizeSession;
 import me.cedricrev.mclaims.service.StandingListener;
 import me.cedricrev.mclaims.service.StandingTracker;
@@ -68,6 +75,9 @@ public final class MClaimsPlugin extends JavaPlugin {
     private ToolMatcher toolMatcher;
     private ToolSession toolSession;
     private ScrollResizeSession scrollResizeSession;
+    private AccrualService accrualService;
+    private ExpiryService expiryService;
+    private HookRegistry hookRegistry;
     private BedrockBridge bedrockBridge;
     private Screens screens;
     private MenuController menuController;
@@ -114,6 +124,10 @@ public final class MClaimsPlugin extends JavaPlugin {
         this.toolSession = new ToolSession();
         this.scrollResizeSession = new ScrollResizeSession(this.claimService, this.borderVisualizer,
                 this.locales, this::settings);
+        this.accrualService = new AccrualService(this.scheduler, this.claimService, this::settings);
+        this.expiryService = new ExpiryService(this.scheduler, this.claimService, this::settings, getLogger());
+        this.hookRegistry = new HookRegistry(this, this.claimService, this.standingTracker, this.locales,
+                this::settings, this::resolveDisplayName);
         this.bedrockBridge = BedrockBridge.create();
         this.screens = new Screens(this.scheduler, this.coreMenus, this.bedrockBridge, this::menuTheme);
         MenuContext menuContext = new MenuContext(
@@ -134,6 +148,10 @@ public final class MClaimsPlugin extends JavaPlugin {
         this.api = new ApiBridge(this.claimService, this.standingTracker, this.toolMatcher);
 
         registerListeners();
+        this.hookRegistry.enable();
+        this.accrualService.start();
+        this.expiryService.start();
+        registerCommands();
 
         MClaimsProvider.register(this.api);
         getServer().getServicesManager().register(MClaimsAPI.class, this.api, this, ServicePriority.Normal);
@@ -145,6 +163,15 @@ public final class MClaimsPlugin extends JavaPlugin {
         MClaimsProvider.unregister();
         if (this.api != null) {
             getServer().getServicesManager().unregister(MClaimsAPI.class, this.api);
+        }
+        if (this.accrualService != null) {
+            this.accrualService.stop();
+        }
+        if (this.expiryService != null) {
+            this.expiryService.stop();
+        }
+        if (this.hookRegistry != null) {
+            this.hookRegistry.disable();
         }
         if (this.borderVisualizer != null) {
             this.borderVisualizer.clearAll();
@@ -170,6 +197,12 @@ public final class MClaimsPlugin extends JavaPlugin {
         this.menuTheme = MenuTheme.load(this.menusFile.yaml());
         this.locales.reload(this.settings.locale());
         this.standingTracker.invalidateAll();
+        if (this.hookRegistry != null) {
+            this.hookRegistry.reload();
+        }
+        if (this.expiryService != null) {
+            this.expiryService.start();
+        }
     }
 
     public String resolveDisplayName(UUID playerId) {
@@ -206,6 +239,14 @@ public final class MClaimsPlugin extends JavaPlugin {
         pm.registerEvents(new ExplosionProtectionListener(this.protectionGuard), this);
         pm.registerEvents(new EntityProtectionListener(this.protectionGuard), this);
         pm.registerEvents(new StandingListener(this.standingTracker, this.claimService, this.protectionGuard, this.locales), this);
+        pm.registerEvents(this.accrualService, this);
+        pm.registerEvents(new AutoChestClaimListener(
+                this.claimService,
+                this.borderVisualizer,
+                this.locales,
+                this::settings,
+                bounds -> this.hookRegistry.worldGuard().conflicts(bounds)
+        ), this);
         pm.registerEvents(this.screens, this);
         pm.registerEvents(new ClaimToolListener(
                 this.claimService,
@@ -219,6 +260,37 @@ public final class MClaimsPlugin extends JavaPlugin {
                 this::resolveDisplayName,
                 this.menuController::openContextMenu
         ), this);
+    }
+
+    private void registerCommands() {
+        ClaimCommands playerCmds = new ClaimCommands(
+                this.scheduler,
+                this.claimService,
+                this.teleportService,
+                this.borderVisualizer,
+                this.toolSession,
+                this.scrollResizeSession,
+                this.menuController,
+                this.hookRegistry.economy(),
+                this.nameResolver,
+                this.locales,
+                this::settings,
+                this::resolveDisplayName
+        );
+        AdminCommands adminCmds = new AdminCommands(
+                this.scheduler,
+                this.claimService,
+                this.bypassRegistry,
+                this.toolSession,
+                this.borderVisualizer,
+                this.nameResolver,
+                this.locales,
+                this.storage,
+                this::reloadConfigs,
+                this::resolveDisplayName
+        );
+        new CommandRegistrar(this.commandService, this.settings.commands(), playerCmds, adminCmds, this.locales)
+                .registerAll();
     }
 
     public Scheduler scheduler() {
@@ -283,6 +355,18 @@ public final class MClaimsPlugin extends JavaPlugin {
 
     public ScrollResizeSession scrollResizeSession() {
         return this.scrollResizeSession;
+    }
+
+    public AccrualService accrualService() {
+        return this.accrualService;
+    }
+
+    public ExpiryService expiryService() {
+        return this.expiryService;
+    }
+
+    public HookRegistry hookRegistry() {
+        return this.hookRegistry;
     }
 
     public BedrockBridge bedrockBridge() {
