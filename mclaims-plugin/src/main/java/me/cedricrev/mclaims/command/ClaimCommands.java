@@ -113,7 +113,7 @@ public final class ClaimCommands {
     }
 
     public void grow(Player player, Integer amount) {
-        Claim claim = requireManagedStandingClaim(player);
+        Claim claim = requireOwnedStandingClaim(player);
         if (claim == null) {
             return;
         }
@@ -152,7 +152,7 @@ public final class ClaimCommands {
             this.scrollResize.confirm(player);
             return;
         }
-        Claim claim = requireManagedStandingClaim(player);
+        Claim claim = requireOwnedStandingClaim(player);
         if (claim == null) {
             return;
         }
@@ -164,7 +164,7 @@ public final class ClaimCommands {
             this.locales.send(player, "general.no-permission");
             return;
         }
-        Claim claim = requireManagedStandingClaim(player);
+        Claim claim = requireOwnedStandingClaim(player);
         if (claim == null) {
             return;
         }
@@ -211,7 +211,7 @@ public final class ClaimCommands {
     }
 
     public void setSpawn(Player player) {
-        Claim claim = requireManagedStandingClaim(player);
+        Claim claim = requireOwnedStandingClaim(player);
         if (claim == null) {
             return;
         }
@@ -270,7 +270,7 @@ public final class ClaimCommands {
     }
 
     public void rename(Player player, String rawName) {
-        Claim claim = requireManagedStandingClaim(player);
+        Claim claim = requireOwnedStandingClaim(player);
         if (claim == null) {
             return;
         }
@@ -307,7 +307,7 @@ public final class ClaimCommands {
     }
 
     public void abandon(Player player) {
-        Claim claim = requireManagedStandingClaim(player);
+        Claim claim = requireOwnedStandingClaim(player);
         if (claim == null) {
             return;
         }
@@ -321,8 +321,8 @@ public final class ClaimCommands {
             return;
         }
         Claim root = this.claims.index().rootOf(claimOpt.get());
-        if (!canManage(player, root)) {
-            this.locales.send(player, "general.not-owner");
+        if (!this.claims.canOwn(player, root)) {
+            this.locales.send(player, "general.owner-only");
             return;
         }
         this.menus.openAbandonConfirm(player, root);
@@ -402,6 +402,10 @@ public final class ClaimCommands {
             Claim claim = claimOpt.get();
             if (!canManage(player, claim)) {
                 this.locales.send(player, "general.not-owner");
+                return;
+            }
+            if (!this.claims.canOwn(player, claim)) {
+                this.locales.send(player, "trust.manager-limit");
                 return;
             }
             this.claims.clearTrust(claim.id());
@@ -486,6 +490,10 @@ public final class ClaimCommands {
 
     private void applyTrust(Player player, Claim claim, String targetKey, String displayName, TrustLevel level) {
         String scope = claim == null ? "Default Trust" : labelOf(claim);
+        if (claim != null && !this.claims.canChangeTrust(player, claim, targetKey, level)) {
+            this.locales.send(player, "trust.manager-limit");
+            return;
+        }
         if (claim == null) {
             this.claims.setGlobalTrust(player.getUniqueId(), targetKey, level);
         } else {
@@ -507,6 +515,20 @@ public final class ClaimCommands {
             return Optional.empty();
         }
         return this.claims.claimAt(loc.getWorld().getName(), loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
+    }
+
+    private Claim requireOwnedStandingClaim(Player player) {
+        Optional<Claim> claimOpt = standingClaim(player);
+        if (claimOpt.isEmpty()) {
+            this.locales.send(player, "general.not-in-claim");
+            return null;
+        }
+        Claim claim = claimOpt.get();
+        if (!this.claims.canOwn(player, claim)) {
+            this.locales.send(player, "general.owner-only");
+            return null;
+        }
+        return claim;
     }
 
     private Claim requireManagedStandingClaim(Player player) {

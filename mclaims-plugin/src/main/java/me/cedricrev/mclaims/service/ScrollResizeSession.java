@@ -93,6 +93,13 @@ public final class ScrollResizeSession {
         if (current == null) {
             return ClaimResult.fail(ClaimResult.Status.NOT_FOUND);
         }
+        Optional<Claim> target = this.claims.claimById(current.claimId());
+        if (target.isEmpty() || !this.claims.canOwn(player, target.get())) {
+            if (this.locales != null) {
+                this.locales.send(player, "general.owner-only");
+            }
+            return ClaimResult.fail(ClaimResult.Status.NO_PERMISSION);
+        }
         boolean adminBypass = player.hasPermission(BypassRegistry.ADMIN_PERMISSION);
         ClaimResult result = this.claims.resizeClaim(current.claimId(), current.preview(),
                 player.getUniqueId(), adminBypass);

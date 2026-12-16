@@ -306,7 +306,7 @@ public record Settings(
         ExpirationRules expiration = new ExpirationRules(
                 Math.max(1, getInt(expSec, "check-interval-minutes", 60)),
                 Math.max(0, getInt(expSec, "chest-claim-days", 30)),
-                Math.max(0, getInt(expSec, "unused-claim-days", 30)),
+                Math.max(0, getInt(expSec, "unused-claim-days", 0)),
                 Math.max(0, getInt(expSec, "inactive-days", 0)),
                 Math.max(0, getInt(expSec, "exempt-total-blocks", 10000)),
                 Math.max(0, getInt(expSec, "exempt-bonus-blocks", 5000))

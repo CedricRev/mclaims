@@ -86,6 +86,18 @@ public final class InteractProtectionListener implements Listener {
         }
 
         if (BlockClassifier.isSign(block)) {
+            ItemStack held = event.getItem();
+            if (held != null && BlockClassifier.isBuildPlacementItem(held.getType())) {
+                Block placeAt = block.getRelative(event.getBlockFace());
+                if (!this.guard.checkBuild(player, placeAt.getLocation())
+                        || !this.guard.checkBuild(player, block.getLocation())) {
+                    event.setCancelled(true);
+                }
+                return;
+            }
+            if (held == null || !isSignModifyingItem(held.getType())) {
+                return;
+            }
             boolean allowed = rules.signsRequireBuildTrust()
                     ? this.guard.checkBuild(player, block.getLocation())
                     : this.guard.checkContainer(player, block.getLocation());
@@ -246,6 +258,15 @@ public final class InteractProtectionListener implements Listener {
                 && !this.guard.checkContainer(player, target.getLocation())) {
             event.setCancelled(true);
         }
+    }
+
+    private static boolean isSignModifyingItem(Material material) {
+        String name = material.name();
+        return material == Material.INK_SAC
+                || material == Material.GLOW_INK_SAC
+                || material == Material.HONEYCOMB
+                || name.endsWith("_DYE")
+                || name.endsWith("_AXE");
     }
 
     private static boolean isBlockModifyingTool(Material material) {

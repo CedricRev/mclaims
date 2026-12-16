@@ -210,7 +210,7 @@ public final class ClaimToolListener implements Listener {
             Optional<Claim> existing = this.claims.claimAt(
                     world.getName(), loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
             if (existing.isPresent() && existing.get().bounds().isCorner(loc.getBlockX(), loc.getBlockZ())
-                    && canManage(player, existing.get())) {
+                    && this.claims.canOwn(player, existing.get())) {
                 this.sessions.startCornerResize(playerId, existing.get().id(), loc);
                 this.visualizer.showClaim(player, existing.get());
                 this.locales.send(player, "tool.resize-corner-start",
@@ -249,6 +249,11 @@ public final class ClaimToolListener implements Listener {
                 return;
             }
             Claim target = targetOpt.get();
+            if (!this.claims.canOwn(player, target)) {
+                this.locales.send(player, "general.owner-only");
+                playSound(player, "action-denied");
+                return;
+            }
             ClaimBounds nextBounds = target.bounds().resizeCorner(
                     first.getBlockX(), first.getBlockY(), first.getBlockZ(),
                     loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());

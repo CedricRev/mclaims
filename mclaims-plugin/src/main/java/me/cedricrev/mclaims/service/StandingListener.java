@@ -9,7 +9,6 @@ import me.cedricrev.mclaims.config.Settings;
 import me.cedricrev.mclaims.locale.LocaleManager;
 import me.cedricrev.mclaims.protection.ProtectionGuard;
 import me.cedricrev.mseries.core.text.Arg;
-import me.cedricrev.mseries.core.text.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -110,11 +109,13 @@ public final class StandingListener implements Listener {
             return;
         }
         if (claim.greeting() != null && !claim.greeting().isBlank()) {
-            this.locales.sendActionBarComponent(player, Text.parse("<white><msg></white>", Arg.of("msg", claim.greeting())));
+            this.locales.sendActionBarComponent(player, this.locales.get(player, "standing.greeting", Arg.of("msg", claim.greeting())));
             return;
         }
-        String owner = resolveOwner(claim);
-        String name = claim.customName().orElse(claim.isAdminClaim() ? "Admin Claim" : owner + "'s Claim");
+        String owner = resolveOwner(player, claim);
+        String name = claim.customName().orElse(claim.isAdminClaim()
+                ? this.locales.raw(player, "standing.admin-claim")
+                : this.locales.raw(player, "standing.owner-claim").replace("<owner>", owner));
         if (claim.isAdminClaim()) {
             this.locales.sendActionBar(player, "hud.enter-admin", Arg.of("name", name));
         } else if (state.owner()) {
@@ -129,17 +130,19 @@ public final class StandingListener implements Listener {
             return;
         }
         if (claim.farewell() != null && !claim.farewell().isBlank()) {
-            this.locales.sendActionBarComponent(player, Text.parse("<gray><msg></gray>", Arg.of("msg", claim.farewell())));
+            this.locales.sendActionBarComponent(player, this.locales.get(player, "standing.farewell", Arg.of("msg", claim.farewell())));
             return;
         }
-        String owner = resolveOwner(claim);
-        String name = claim.customName().orElse(claim.isAdminClaim() ? "Admin Claim" : owner + "'s Claim");
+        String owner = resolveOwner(player, claim);
+        String name = claim.customName().orElse(claim.isAdminClaim()
+                ? this.locales.raw(player, "standing.admin-claim")
+                : this.locales.raw(player, "standing.owner-claim").replace("<owner>", owner));
         this.locales.sendActionBar(player, "hud.leave", Arg.of("name", name), Arg.of("owner", owner));
     }
 
-    private String resolveOwner(ClaimSnapshot claim) {
+    private String resolveOwner(Player player, ClaimSnapshot claim) {
         return this.claims.claimById(claim.id())
                 .map(this.guard::resolveOwnerName)
-                .orElse(claim.isAdminClaim() ? "Admin" : "Unknown");
+                .orElse(this.locales.raw(player, claim.isAdminClaim() ? "standing.admin-owner" : "standing.unknown-owner"));
     }
 }

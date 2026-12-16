@@ -73,7 +73,8 @@ blocks:
 expiration:
   check-interval-minutes: 60
   chest-claim-days: 30
-  unused-claim-days: 30
+  # 0 = never delete claims just because the owner is away.
+  unused-claim-days: 0
   # 0 = never expire active claims.
   inactive-days: 0
   exempt-total-blocks: 10000

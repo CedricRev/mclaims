@@ -41,6 +41,7 @@ import me.cedricrev.mclaims.model.ClaimSpawn;
 import me.cedricrev.mclaims.model.PlayerClaimData;
 import me.cedricrev.mclaims.storage.ClaimStore;
 import me.cedricrev.mclaims.storage.PlayerStore;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 
 public final class ClaimService {
@@ -702,6 +703,26 @@ public final class ClaimService {
         }
         Claim root = this.index.rootOf(claim);
         return playerId.equals(root.ownerId());
+    }
+
+    public boolean canOwn(Player player, Claim claim) {
+        if (player == null || claim == null) {
+            return false;
+        }
+        return player.hasPermission(BypassRegistry.ADMIN_PERMISSION) || isOwner(player.getUniqueId(), claim);
+    }
+
+    public boolean canChangeTrust(Player player, Claim claim, String targetKey, TrustLevel level) {
+        if (player == null || claim == null) {
+            return false;
+        }
+        if (canOwn(player, claim)) {
+            return true;
+        }
+        if (level != null && level.includes(TrustLevel.MANAGE)) {
+            return false;
+        }
+        return !claim.directTrustFor(Claim.normalizeTarget(targetKey)).includes(TrustLevel.MANAGE);
     }
 
     public TrustLevel effectiveTrust(UUID playerId, Claim claim) {
