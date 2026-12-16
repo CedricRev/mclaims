@@ -1,6 +1,6 @@
 subprojects {
     group = "me.cedricrev"
-    version = "0.1.0" + (findProperty("devBuild")?.let { "-dev+$it" } ?: "")
+    version = "1.0.0" + (findProperty("devBuild")?.let { "-dev+$it" } ?: "")
 
     repositories {
         mavenCentral()
