@@ -1,10 +1,14 @@
 package me.cedricrev.mclaims.command;
 
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import me.cedricrev.mclaims.api.event.ClaimDeleteEvent;
+import me.cedricrev.mclaims.importer.ClaimImporter;
+import me.cedricrev.mclaims.importer.gp.GpImporter;
 import me.cedricrev.mclaims.locale.LocaleManager;
 import me.cedricrev.mclaims.model.Claim;
 import me.cedricrev.mclaims.service.BypassRegistry;
@@ -31,13 +35,15 @@ public final class AdminCommands {
     private final NameResolver nameResolver;
     private final LocaleManager locales;
     private final Storage storage;
+    private final GpImporter gpImporter;
+    private final Path pluginsDir;
     private final Runnable reloadAction;
     private final Function<UUID, String> ownerNameResolver;
 
     public AdminCommands(Scheduler scheduler, ClaimService claims, BypassRegistry bypass,
                          ToolSession toolSession, BorderVisualizer visualizer, NameResolver nameResolver,
-                         LocaleManager locales, Storage storage, Runnable reloadAction,
-                         Function<UUID, String> ownerNameResolver) {
+                         LocaleManager locales, Storage storage, GpImporter gpImporter, Path pluginsDir,
+                         Runnable reloadAction, Function<UUID, String> ownerNameResolver) {
         this.scheduler = scheduler;
         this.claims = claims;
         this.bypass = bypass;
@@ -46,6 +52,8 @@ public final class AdminCommands {
         this.nameResolver = nameResolver;
         this.locales = locales;
         this.storage = storage;
+        this.gpImporter = gpImporter;
+        this.pluginsDir = pluginsDir;
         this.reloadAction = reloadAction;
         this.ownerNameResolver = ownerNameResolver;
     }
@@ -173,6 +181,48 @@ public final class AdminCommands {
                     Arg.of("target", name),
                     Arg.of("amount", this.claims.accruedBlocks(id)));
         }));
+    }
+
+    public void importGriefPrevention(CommandActor actor, String rawFlags) {
+        String flags = rawFlags == null ? "" : rawFlags.toLowerCase(Locale.ROOT);
+        boolean dryRun = flags.contains("--dry-run");
+        boolean force = flags.contains("--force");
+        Path sourceDir = this.pluginsDir.resolve("GriefPreventionData");
+        this.locales.send(actor.sender(), dryRun ? "admin.import-dry-start" : "admin.import-start",
+                Arg.of("path", sourceDir.toString()));
+
+        this.scheduler.runAsync(() -> {
+            ClaimImporter.ImportReport report = this.gpImporter.run(
+                    new ClaimImporter.ImportOptions(sourceDir, dryRun, force));
+            this.scheduler.run(() -> {
+                if (report.aborted()) {
+                    this.locales.send(actor.sender(), "admin.import-aborted",
+                            Arg.of("reason", report.abortReason()));
+                    return;
+                }
+                if (report.dryRun()) {
+                    this.locales.send(actor.sender(), "admin.import-dry-done",
+                            Arg.of("claims", report.claimsParsed()),
+                            Arg.of("subdivisions", report.subdivisionsParsed()),
+                            Arg.of("admin", report.adminClaimsParsed()),
+                            Arg.of("players", report.playersParsed()),
+                            Arg.of("next_id", report.nextClaimId()),
+                            Arg.of("warnings", report.warnings().size()));
+                } else {
+                    this.locales.send(actor.sender(), "admin.import-done",
+                            Arg.of("claims", report.claimsImported()),
+                            Arg.of("subdivisions", report.subdivisionsParsed()),
+                            Arg.of("players", report.playersImported()),
+                            Arg.of("next_id", report.nextClaimId()),
+                            Arg.of("warnings", report.warnings().size()));
+                }
+                int shown = Math.min(5, report.warnings().size());
+                for (int i = 0; i < shown; i++) {
+                    this.locales.send(actor.sender(), "admin.import-warning",
+                            Arg.of("warning", report.warnings().get(i)));
+                }
+            });
+        });
     }
 
     public void reload(CommandActor actor) {

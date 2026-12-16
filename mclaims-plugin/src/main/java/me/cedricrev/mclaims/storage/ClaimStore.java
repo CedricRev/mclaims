@@ -123,6 +123,29 @@ public final class ClaimStore {
         });
     }
 
+    public CompletableFuture<Void> importAll(List<Claim> claims, long nextClaimId, boolean clearExisting) {
+        List<Claim> snapshot = List.copyOf(claims);
+        return this.storage.transaction(connection -> {
+            if (clearExisting) {
+                try (PreparedStatement clearTrust = connection.prepareStatement(
+                        "DELETE FROM " + this.storage.table(Tables.CLAIM_TRUST));
+                     PreparedStatement clearClaims = connection.prepareStatement(
+                             "DELETE FROM " + this.storage.table(Tables.CLAIMS))) {
+                    clearTrust.executeUpdate();
+                    clearClaims.executeUpdate();
+                }
+            }
+            for (Claim claim : snapshot) {
+                upsertClaim(connection, claim.id(), claim.parentId(), claim.bounds(), claim.ownerId(),
+                        claim.name(), claim.spawn(), claim.inheritNothing(), claim.flags().toJson(),
+                        claim.createdAt(), claim.updatedAt());
+                replaceTrust(connection, claim.id(), claim.directTrust());
+            }
+            upsertMeta(connection, META_NEXT_CLAIM_ID, Long.toString(nextClaimId));
+            return null;
+        });
+    }
+
     public CompletableFuture<Void> deleteClaims(List<Long> claimIds) {
         if (claimIds == null || claimIds.isEmpty()) {
             return CompletableFuture.completedFuture(null);

@@ -277,6 +277,14 @@ public final class MClaimsPlugin extends JavaPlugin {
                 this::settings,
                 this::resolveDisplayName
         );
+        me.cedricrev.mclaims.importer.gp.GpImporter gpImporter = new me.cedricrev.mclaims.importer.gp.GpImporter(
+                this.claimService,
+                () -> {
+                    this.standingTracker.invalidateAll();
+                    this.hookRegistry.blueMap().syncAll();
+                }
+        );
+        java.nio.file.Path pluginsDir = getDataFolder().toPath().toAbsolutePath().getParent();
         AdminCommands adminCmds = new AdminCommands(
                 this.scheduler,
                 this.claimService,
@@ -286,6 +294,8 @@ public final class MClaimsPlugin extends JavaPlugin {
                 this.nameResolver,
                 this.locales,
                 this.storage,
+                gpImporter,
+                pluginsDir,
                 this::reloadConfigs,
                 this::resolveDisplayName
         );

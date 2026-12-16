@@ -311,6 +311,14 @@ public final class CommandRegistrar {
                 .literal("migrate")
                 .permission(Permissions.ADMIN)
                 .handler(ctx -> this.adminCommands.migrateInfo(ctx.sender())));
+
+        reg(this.manager.commandBuilder(root)
+                .literal("import")
+                .literal("griefprevention", "gp")
+                .permission(Permissions.ADMIN)
+                .optional("flags", StringParser.greedyStringParser())
+                .handler(ctx -> this.adminCommands.importGriefPrevention(
+                        ctx.sender(), ctx.<String>optional("flags").orElse(""))));
     }
 
     private void registerLegacyGpAliases() {

@@ -123,6 +123,12 @@ admin:
   bonus-adjusted: "<green>Adjusted <white><target></white>'s bonus blocks by <white><delta></white> (Total bonus: <white><total></white>).</green>"
   accrued-set: "<green>Set <white><target></white>'s accrued blocks to <white><amount></white>.</green>"
   storage-info: "<gray>Storage backend: <white><type></white> (<claims> claims loaded).</gray>"
+  import-start: "<yellow>Importing GriefPrevention data from <white><path></white>...</yellow>"
+  import-dry-start: "<yellow>Running dry-run preview on <white><path></white>...</yellow>"
+  import-aborted: "<red>Import aborted: <reason></red>"
+  import-dry-done: "<aqua>Dry-run complete:</aqua> <white><claims></white> claims (<subdivisions> subdivisions, <admin> admin), <white><players></white> players, next ID <white><next_id></white>, <white><warnings></white> warning(s)."
+  import-done: "<green>Import complete:</green> <white><claims></white> claims (<subdivisions> subdivisions), <white><players></white> players, next ID <white><next_id></white>, <white><warnings></white> warning(s)."
+  import-warning: "<yellow>Warning: <warning></yellow>"
 
 hud:
   enter-own: "<green>Entered your claim: <white><name></white></green>"

@@ -96,6 +96,49 @@ public final class ClaimService {
         });
     }
 
+    public CompletableFuture<Void> importAll(List<Claim> importedClaims, List<PlayerClaimData> importedPlayers,
+                                             long requestedNextId, boolean clearExisting) {
+        if (clearExisting) {
+            this.index.clear();
+        }
+        long maxId = clearExisting ? -1L : this.nextClaimId.get() - 1L;
+        List<Claim> topLevel = new ArrayList<>();
+        List<Claim> children = new ArrayList<>();
+        for (Claim claim : importedClaims) {
+            if (claim.id() > maxId) {
+                maxId = claim.id();
+            }
+            if (claim.isSubdivision()) {
+                children.add(claim);
+            } else {
+                topLevel.add(claim);
+            }
+        }
+        topLevel.forEach(this.index::add);
+        children.forEach(this.index::add);
+
+        long finalNext = Math.max(requestedNextId, maxId + 1L);
+        this.nextClaimId.set(finalNext);
+
+        for (PlayerClaimData data : importedPlayers) {
+            this.players.put(data.uuid(), data);
+        }
+
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+        if (this.claimStore != null) {
+            List<Claim> ordered = new ArrayList<>(topLevel.size() + children.size());
+            ordered.addAll(topLevel);
+            ordered.addAll(children);
+            futures.add(this.claimStore.importAll(ordered, finalNext, clearExisting));
+        }
+        if (this.playerStore != null) {
+            for (PlayerClaimData data : importedPlayers) {
+                futures.add(this.playerStore.savePlayer(data));
+            }
+        }
+        return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+    }
+
     public SpatialIndex index() {
         return this.index;
     }
