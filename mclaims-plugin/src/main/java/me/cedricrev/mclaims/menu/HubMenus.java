@@ -10,7 +10,6 @@ import me.cedricrev.mclaims.service.ClaimResult;
 import me.cedricrev.mseries.core.menu.Field;
 import me.cedricrev.mseries.core.menu.Menu;
 import me.cedricrev.mseries.core.text.Arg;
-import me.cedricrev.mseries.core.text.Text;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -37,37 +36,37 @@ public final class HubMenus {
         Component title = this.ctx.locales().get(player, "menus.hub-title");
         Screen.Builder builder = Screen.builder("hub", "hub", title)
                 .rows(3)
-                .body(Text.parse("<gray>Wilderness</gray> <dark_gray>-</dark_gray> <green><rem></green><gray>/<total> blocks</gray>",
+                .body(this.ctx.locales().get(player, "menus.hub.wilderness-rem-total-blocks",
                         Arg.of("rem", remaining), Arg.of("total", total)))
                 .info("status",
-                        Text.parse("<gold>Claim Balance</gold>"),
+                        this.ctx.locales().get(player, "menus.hub.claim-balance"),
                         List.of(
-                                Text.parse("<gray>Available:</gray> <green><rem></green> <gray>blocks</gray>", Arg.of("rem", remaining)),
-                                Text.parse("<gray>Owned Claims:</gray> <white><count></white>", Arg.of("count", owned.size()))
+                                this.ctx.locales().get(player, "menus.hub.available-rem-blocks", Arg.of("rem", remaining)),
+                                this.ctx.locales().get(player, "menus.hub.owned-claims-count", Arg.of("count", owned.size()))
                         ),
                         "my-claims", Material.BOOK, "chip", 4)
                 .button("claim-here",
-                        Text.parse("<green>Claim Here</green>"),
+                        this.ctx.locales().get(player, "menus.hub.claim-here"),
                         List.of(
-                                Text.parse("<gray>Protect land around you</gray>"),
-                                Text.parse("<dark_gray>/c new</dark_gray>")
+                                this.ctx.locales().get(player, "menus.hub.protect-land-around-you"),
+                                this.ctx.locales().get(player, "menus.hub.hint-c-new")
                         ),
                         "claim-here", Material.GOLDEN_SHOVEL, "primary", 10,
                         this::openQuickClaim)
                 .button("my-claims",
-                        Text.parse("<aqua>My Claims (<count>)</aqua>", Arg.of("count", owned.size())),
+                        this.ctx.locales().get(player, "menus.hub.my-claims-count", Arg.of("count", owned.size())),
                         List.of(
-                                Text.parse("<gray>Teleport or manage your land</gray>"),
-                                Text.parse("<dark_gray>/c list</dark_gray>")
+                                this.ctx.locales().get(player, "menus.hub.teleport-or-manage-your-land"),
+                                this.ctx.locales().get(player, "menus.common.hint-c-list")
                         ),
                         "my-claims", Material.MAP, "tile", 12,
                         this::openMyClaims)
                 .button("nearby",
-                        Text.parse("<yellow>Show Nearby Claims</yellow>"),
+                        this.ctx.locales().get(player, "menus.common.show-nearby-claims"),
                         List.of(
-                                Text.parse("<gray>Highlight claims within <r> blocks</gray>",
+                                this.ctx.locales().get(player, "menus.hub.highlight-claims-within-r-blocks",
                                         Arg.of("r", this.ctx.settings().visuals().nearbyRadius())),
-                                Text.parse("<dark_gray>/c nearby</dark_gray>")
+                                this.ctx.locales().get(player, "menus.common.hint-c-nearby")
                         ),
                         "nearby", Material.SPYGLASS, "tile", 14,
                         p -> {
@@ -80,18 +79,18 @@ public final class HubMenus {
                             }
                         })
                 .button("default-trust",
-                        Text.parse("<light_purple>Default Trust</light_purple>"),
+                        this.ctx.locales().get(player, "menus.hub.default-trust"),
                         List.of(
-                                Text.parse("<gray>Friends trusted in all your claims</gray>"),
-                                Text.parse("<dark_gray>/c add</dark_gray>")
+                                this.ctx.locales().get(player, "menus.hub.friends-trusted-in-all-your"),
+                                this.ctx.locales().get(player, "menus.common.hint-c-add")
                         ),
                         "trust", Material.PLAYER_HEAD, "tile", 16,
                         this.controller::openDefaultTrust)
                 .button("visual-toggle",
-                        Text.parse(visualOn ? "<green>Borders: ON</green>" : "<red>Borders: OFF</red>"),
+                        this.ctx.locales().get(player, visualOn ? "menus.hub.borders-on" : "menus.hub.borders-off"),
                         List.of(
-                                Text.parse("<gray>Toggle claim border particles</gray>"),
-                                Text.parse("<dark_gray>/c visual</dark_gray>")
+                                this.ctx.locales().get(player, "menus.hub.toggle-claim-border-particles"),
+                                this.ctx.locales().get(player, "menus.hub.hint-c-visual")
                         ),
                         "settings", visualOn ? Material.LIME_DYE : Material.GRAY_DYE, "secondary", 22,
                         p -> {
@@ -106,8 +105,8 @@ public final class HubMenus {
 
         if (this.ctx.settings().tools().giveButtonEnabled()) {
             builder.button("give-tool",
-                    Text.parse("<gold>Get Claim Tool</gold>"),
-                    List.of(Text.parse("<gray>Receive a claim tool in your inventory</gray>")),
+                    this.ctx.locales().get(player, "menus.hub.get-claim-tool"),
+                    List.of(this.ctx.locales().get(player, "menus.hub.receive-a-claim-tool-in")),
                     "claim-here", Material.GOLDEN_SHOVEL, "secondary", 20,
                     p -> {
                         p.closeInventory();
@@ -128,21 +127,21 @@ public final class HubMenus {
 
         Screen.Builder builder = Screen.builder("hub", "hub", this.ctx.locales().get(player, "menus.hub-title"))
                 .rows(3)
-                .body(Text.parse("<gray>Wilderness</gray> <dark_gray>-</dark_gray> <green><rem></green><gray>/<total> blocks</gray>",
+                .body(this.ctx.locales().get(player, "menus.hub.wilderness-rem-total-blocks",
                         Arg.of("rem", remaining), Arg.of("total", total)))
                 .button("claim-here",
-                        Text.parse("<green>Claim Here</green>"),
-                        List.of(Text.parse("<gray>Protect land around you</gray>"), Text.parse("<dark_gray>/c new</dark_gray>")),
+                        this.ctx.locales().get(player, "menus.hub.claim-here"),
+                        List.of(this.ctx.locales().get(player, "menus.hub.protect-land-around-you"), this.ctx.locales().get(player, "menus.hub.hint-c-new")),
                         "claim-here", Material.GOLDEN_SHOVEL, "primary", 10,
                         this::openQuickClaim)
                 .button("my-claims",
-                        Text.parse("<aqua>My Claims (<count>)</aqua>", Arg.of("count", owned.size())),
-                        List.of(Text.parse("<gray>Teleport or manage your land</gray>"), Text.parse("<dark_gray>/c list</dark_gray>")),
+                        this.ctx.locales().get(player, "menus.hub.my-claims-count", Arg.of("count", owned.size())),
+                        List.of(this.ctx.locales().get(player, "menus.hub.teleport-or-manage-your-land"), this.ctx.locales().get(player, "menus.common.hint-c-list")),
                         "my-claims", Material.MAP, "tile", 12,
                         this::openMyClaims)
                 .button("nearby",
-                        Text.parse("<yellow>Show Nearby Claims</yellow>"),
-                        List.of(Text.parse("<dark_gray>/c nearby</dark_gray>")),
+                        this.ctx.locales().get(player, "menus.common.show-nearby-claims"),
+                        List.of(this.ctx.locales().get(player, "menus.common.hint-c-nearby")),
                         "nearby", Material.SPYGLASS, "tile", 14,
                         p -> {
                             p.closeInventory();
@@ -151,13 +150,13 @@ public final class HubMenus {
                                     Arg.of("count", count));
                         })
                 .button("default-trust",
-                        Text.parse("<light_purple>Default Trust</light_purple>"),
-                        List.of(Text.parse("<dark_gray>/c add</dark_gray>")),
+                        this.ctx.locales().get(player, "menus.hub.default-trust"),
+                        List.of(this.ctx.locales().get(player, "menus.common.hint-c-add")),
                         "trust", Material.PLAYER_HEAD, "tile", 16,
                         this.controller::openDefaultTrust)
                 .button("visual-toggle",
-                        Text.parse(visualOn ? "<green>Borders: ON</green>" : "<red>Borders: OFF</red>"),
-                        List.of(Text.parse("<dark_gray>/c visual</dark_gray>")),
+                        this.ctx.locales().get(player, visualOn ? "menus.hub.borders-on" : "menus.hub.borders-off"),
+                        List.of(this.ctx.locales().get(player, "menus.hub.hint-c-visual")),
                         "settings", visualOn ? Material.LIME_DYE : Material.GRAY_DYE, "secondary", 22,
                         this::openHub);
         return builder.build();
@@ -166,32 +165,32 @@ public final class HubMenus {
     public void openQuickClaim(Player player) {
         int remaining = this.ctx.claims().remainingBlocks(player.getUniqueId());
         Screen.Builder builder = Screen.builder("quick-claim", "detail",
-                        Text.parse("<gold>Claim Here</gold>"))
+                        this.ctx.locales().get(player, "menus.hub.claim-here-title"))
                 .rows(3)
-                .body(Text.parse("<gray>Available:</gray> <green><rem></green> <gray>blocks</gray>",
+                .body(this.ctx.locales().get(player, "menus.hub.available-rem-blocks",
                         Arg.of("rem", remaining)))
                 .button("size-9",
-                        Text.parse("<green>Small (9x9)</green>"),
-                        List.of(Text.parse("<gray>81 blocks (radius 4)</gray>"), Text.parse("<dark_gray>/c new 4</dark_gray>")),
+                        this.ctx.locales().get(player, "menus.hub.small-9x9"),
+                        List.of(this.ctx.locales().get(player, "menus.hub.blocks-radius-4"), this.ctx.locales().get(player, "menus.hub.hint-c-new-4")),
                         "claim-here", Material.LIME_WOOL, "primary", 10,
                         p -> createPreset(p, 4))
                 .button("size-15",
-                        Text.parse("<green>Medium (15x15)</green>"),
-                        List.of(Text.parse("<gray>225 blocks (radius 7)</gray>"), Text.parse("<dark_gray>/c new 7</dark_gray>")),
+                        this.ctx.locales().get(player, "menus.hub.medium-15x15"),
+                        List.of(this.ctx.locales().get(player, "menus.hub.blocks-radius-7"), this.ctx.locales().get(player, "menus.hub.hint-c-new-7")),
                         "claim-here", Material.GREEN_WOOL, "primary", 12,
                         p -> createPreset(p, 7))
                 .button("size-21",
-                        Text.parse("<green>Large (21x21)</green>"),
-                        List.of(Text.parse("<gray>441 blocks (radius 10)</gray>"), Text.parse("<dark_gray>/c new 10</dark_gray>")),
+                        this.ctx.locales().get(player, "menus.hub.large-21x21"),
+                        List.of(this.ctx.locales().get(player, "menus.hub.blocks-radius-10"), this.ctx.locales().get(player, "menus.hub.hint-c-new-10")),
                         "claim-here", Material.EMERALD_BLOCK, "primary", 14,
                         p -> createPreset(p, 10))
                 .button("size-custom",
-                        Text.parse("<aqua>Custom Radius</aqua>"),
-                        List.of(Text.parse("<gray>Enter a custom radius</gray>"), Text.parse("<dark_gray>/c new <radius></dark_gray>")),
+                        this.ctx.locales().get(player, "menus.hub.custom-radius"),
+                        List.of(this.ctx.locales().get(player, "menus.hub.enter-a-custom-radius"), this.ctx.locales().get(player, "menus.hub.hint-c-new-radius")),
                         "resize", Material.NAME_TAG, "secondary", 16,
                         this::openCustomRadiusForm)
                 .button("back",
-                        Text.parse("<gray>Back</gray>"),
+                        this.ctx.locales().get(player, "menus.common.back"),
                         List.of(),
                         "back", Material.ARROW, "back", 22,
                         this::openHub);
@@ -208,7 +207,7 @@ public final class HubMenus {
         Screen.Builder builder = Screen.builder("my-claims", "list",
                         this.ctx.locales().get(player, "menus.my-claims-title"))
                 .rows(4)
-                .body(Text.parse("<gray>Claims:</gray> <white><count></white> <dark_gray>-</dark_gray> <gray>Remaining:</gray> <green><rem></green> <gray>(Accrued <acc> + Bonus <bon>)</gray>",
+                .body(this.ctx.locales().get(player, "menus.hub.claims-count-remaining-rem-accrued",
                         Arg.of("count", owned.size()),
                         Arg.of("rem", remaining),
                         Arg.of("acc", data.accruedBlocks()),
@@ -216,8 +215,8 @@ public final class HubMenus {
 
         if (owned.isEmpty()) {
             builder.info("empty",
-                    Text.parse("<yellow>No Claims Yet</yellow>"),
-                    List.of(Text.parse("<gray>Use Claim Here (/c new) to protect your first area</gray>")),
+                    this.ctx.locales().get(player, "menus.hub.no-claims-yet"),
+                    List.of(this.ctx.locales().get(player, "menus.hub.use-claim-here-hint")),
                     "claim-here", Material.BARRIER, "chip", 13);
         } else {
             for (Claim claim : owned) {
@@ -225,16 +224,16 @@ public final class HubMenus {
                 String worldName = this.ctx.settings().worldDisplayName(claim.bounds().world());
                 List<Claim> subs = this.ctx.claims().index().childrenOf(claim.id());
                 builder.button("claim-" + claim.id(),
-                        Text.parse("<gold><name></gold>", Arg.of("name", label)),
+                        this.ctx.locales().get(player, "menus.common.title-name", Arg.of("name", label)),
                         List.of(
-                                Text.parse("<gray><world> (<dims>, <area> blocks)</gray>",
+                                this.ctx.locales().get(player, "menus.hub.world-dims-area-blocks",
                                         Arg.of("world", worldName),
                                         Arg.of("dims", claim.bounds().dimensionsLabel()),
                                         Arg.of("area", claim.bounds().area())),
-                                Text.parse("<gray>Subdivisions:</gray> <white><subs></white>", Arg.of("subs", subs.size())),
-                                Text.parse(this.ctx.settings().claims().remoteManagement()
-                                        ? "<yellow>Click to manage or teleport</yellow>"
-                                        : "<yellow>Click to teleport (/c tp)</yellow>")
+                                this.ctx.locales().get(player, "menus.common.subdivisions-subs", Arg.of("subs", subs.size())),
+                                this.ctx.locales().get(player, this.ctx.settings().claims().remoteManagement()
+                                        ? "menus.hub.click-manage-or-teleport"
+                                        : "menus.hub.click-teleport")
                         ),
                         "my-claims", Material.GRASS_BLOCK, "tile", -1,
                         p -> {
@@ -249,7 +248,7 @@ public final class HubMenus {
         }
 
         builder.button("back",
-                Text.parse("<gray>Back</gray>"),
+                this.ctx.locales().get(player, "menus.common.back"),
                 List.of(),
                 "back", Material.ARROW, "back", owned.isEmpty() ? 31 : -1,
                 this.controller::openContextMenu);
@@ -258,11 +257,11 @@ public final class HubMenus {
     }
 
     private void openCustomRadiusForm(Player player) {
-        Menu form = Menu.form(Text.parse("<gold>Custom Claim Size</gold>"))
-                .body(Text.parse("<gray>Enter radius in blocks around your position (for example, 10 creates a 21x21 claim).</gray>"))
-                .field(Field.number("radius", Text.parse("<white>Radius</white>")).range(2, 128).initial(7))
-                .submit(Text.parse("<green>Create Claim</green>"), (p, response) -> createPreset(p, response.number("radius")))
-                .cancel(Text.parse("<gray>Cancel</gray>"))
+        Menu form = Menu.form(this.ctx.locales().get(player, "menus.hub.custom-claim-size"))
+                .body(this.ctx.locales().get(player, "menus.hub.enter-radius-in-blocks-around"))
+                .field(Field.number("radius", this.ctx.locales().get(player, "menus.hub.radius")).range(2, 128).initial(7))
+                .submit(this.ctx.locales().get(player, "menus.hub.create-claim"), (p, response) -> createPreset(p, response.number("radius")))
+                .cancel(this.ctx.locales().get(player, "menus.common.cancel"))
                 .build();
         this.ctx.screens().openForm(player, form);
     }

@@ -7,7 +7,6 @@ import me.cedricrev.mclaims.api.TrustLevel;
 import me.cedricrev.mclaims.model.Claim;
 import me.cedricrev.mclaims.service.BypassRegistry;
 import me.cedricrev.mseries.core.text.Arg;
-import me.cedricrev.mseries.core.text.Text;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -34,35 +33,36 @@ public final class VisitingMenus {
         Component title = this.ctx.locales().get(player, "menus.visiting-title",
                 Arg.of("owner", owner), Arg.of("name", name));
 
-        String flagSummary = "PvP: " + onOff(claim.flags().get(ClaimFlag.PVP))
-                + " | Explosions: " + onOff(claim.flags().get(ClaimFlag.EXPLOSIONS))
-                + " | Fire: " + onOff(claim.flags().get(ClaimFlag.FIRE_SPREAD));
+        String flagSummary = this.ctx.locales().raw(player, "menus.visiting.flag-summary")
+                .replace("<pvp>", onOff(player, claim.flags().get(ClaimFlag.PVP)))
+                .replace("<explosions>", onOff(player, claim.flags().get(ClaimFlag.EXPLOSIONS)))
+                .replace("<fire>", onOff(player, claim.flags().get(ClaimFlag.FIRE_SPREAD)));
 
         Screen.Builder builder = Screen.builder("visiting", "detail", title)
                 .rows(3)
-                .body(Text.parse("<gray>Owner:</gray> <white><owner></white> <dark_gray>-</dark_gray> <gray>Size:</gray> <white><dims></white>",
+                .body(this.ctx.locales().get(player, "menus.visiting.owner-owner-size-dims",
                         Arg.of("owner", owner), Arg.of("dims", claim.bounds().dimensionsLabel())))
                 .body(trusted
-                        ? Text.parse("<green>Your Access:</green> <white><tier></white>", Arg.of("tier", trustLabel))
-                        : Text.parse("<red>No access in this claim</red>"))
+                        ? this.ctx.locales().get(player, "menus.visiting.your-access-tier", Arg.of("tier", trustLabel))
+                        : this.ctx.locales().get(player, "menus.visiting.no-access-in-this-claim"))
                 .info("claim-info",
-                        Text.parse("<gold><name></gold>", Arg.of("name", name)),
+                        this.ctx.locales().get(player, "menus.common.title-name", Arg.of("name", name)),
                         List.of(
-                                Text.parse("<gray>Owner:</gray> <white><owner></white>", Arg.of("owner", owner)),
-                                Text.parse("<gray>Size:</gray> <white><dims></white>", Arg.of("dims", claim.bounds().dimensionsLabel())),
+                                this.ctx.locales().get(player, "menus.visiting.owner-owner", Arg.of("owner", owner)),
+                                this.ctx.locales().get(player, "menus.visiting.size-dims", Arg.of("dims", claim.bounds().dimensionsLabel())),
                                 trusted
-                                        ? Text.parse("<green>Trust:</green> <white><tier></white>", Arg.of("tier", trustLabel))
-                                        : Text.parse("<red>Trust: None</red>"),
-                                Text.parse("<gray><flags></gray>", Arg.of("flags", flagSummary))
+                                        ? this.ctx.locales().get(player, "menus.visiting.trust-tier", Arg.of("tier", trustLabel))
+                                        : this.ctx.locales().get(player, "menus.visiting.trust-none"),
+                                this.ctx.locales().get(player, "menus.visiting.flags", Arg.of("flags", flagSummary))
                         ),
                         "my-claims", trusted ? Material.EMERALD : Material.SHIELD, "chip", 4);
 
         if (!trusted) {
             builder.button("trapped",
-                    Text.parse("<red>I'm Stuck (Escape)</red>"),
+                    this.ctx.locales().get(player, "menus.visiting.stuck-escape"),
                     List.of(
-                            Text.parse("<gray>Teleport safely outside this claim</gray>"),
-                            Text.parse("<dark_gray>/c stuck</dark_gray>")
+                            this.ctx.locales().get(player, "menus.visiting.teleport-safely-outside-this-claim"),
+                            this.ctx.locales().get(player, "menus.visiting.hint-c-stuck")
                     ),
                     "trapped", Material.COMPASS, "danger", 10,
                     p -> {
@@ -72,8 +72,8 @@ public final class VisitingMenus {
         }
 
         builder.button("borders",
-                Text.parse("<yellow>Highlight Borders</yellow>"),
-                List.of(Text.parse("<gray>Show this claim's boundary</gray>")),
+                this.ctx.locales().get(player, "menus.common.highlight-borders"),
+                List.of(this.ctx.locales().get(player, "menus.common.show-claim-boundary")),
                 "nearby", Material.GLOWSTONE_DUST, "primary", trusted ? 10 : 12,
                 p -> {
                     p.closeInventory();
@@ -82,8 +82,8 @@ public final class VisitingMenus {
                 });
 
         builder.button("nearby",
-                Text.parse("<yellow>Show Nearby Claims</yellow>"),
-                List.of(Text.parse("<dark_gray>/c nearby</dark_gray>")),
+                this.ctx.locales().get(player, "menus.common.show-nearby-claims"),
+                List.of(this.ctx.locales().get(player, "menus.common.hint-c-nearby")),
                 "nearby", Material.SPYGLASS, "tile", trusted ? 12 : 14,
                 p -> {
                     p.closeInventory();
@@ -93,20 +93,20 @@ public final class VisitingMenus {
                 });
 
         builder.button("my-claims",
-                Text.parse("<aqua>My Claims</aqua>"),
+                this.ctx.locales().get(player, "menus.visiting.my-claims"),
                 List.of(
-                        Text.parse("<gray>View or teleport to your claims</gray>"),
-                        Text.parse("<dark_gray>/c list</dark_gray>")
+                        this.ctx.locales().get(player, "menus.visiting.view-or-teleport-to-your"),
+                        this.ctx.locales().get(player, "menus.common.hint-c-list")
                 ),
                 "my-claims", Material.MAP, "tile", trusted ? 14 : 16,
                 this.controller::openMyClaims);
 
         if (trusted) {
             builder.button("trapped",
-                    Text.parse("<gold>I'm Stuck</gold>"),
+                    this.ctx.locales().get(player, "menus.visiting.stuck"),
                     List.of(
-                            Text.parse("<gray>Teleport safely outside this claim</gray>"),
-                            Text.parse("<dark_gray>/c stuck</dark_gray>")
+                            this.ctx.locales().get(player, "menus.visiting.teleport-safely-outside-this-claim"),
+                            this.ctx.locales().get(player, "menus.visiting.hint-c-stuck")
                     ),
                     "trapped", Material.COMPASS, "secondary", 16,
                     p -> {
@@ -117,8 +117,8 @@ public final class VisitingMenus {
 
         if (player.hasPermission(BypassRegistry.ADMIN_PERMISSION)) {
             builder.button("admin-manage",
-                    Text.parse("<red>Admin Manage</red>"),
-                    List.of(Text.parse("<gray>Open full claim controls</gray>")),
+                    this.ctx.locales().get(player, "menus.visiting.admin-manage"),
+                    List.of(this.ctx.locales().get(player, "menus.visiting.open-full-claim-controls")),
                     "settings", Material.COMMAND_BLOCK, "danger", 22,
                     p -> this.controller.openClaimDetail(p, claim));
         }
@@ -126,7 +126,7 @@ public final class VisitingMenus {
         this.ctx.screens().open(player, builder.build());
     }
 
-    private static String onOff(boolean value) {
-        return value ? "ON" : "OFF";
+    private String onOff(Player player, boolean value) {
+        return this.ctx.locales().raw(player, value ? "menus.visiting.state-on" : "menus.visiting.state-off");
     }
 }

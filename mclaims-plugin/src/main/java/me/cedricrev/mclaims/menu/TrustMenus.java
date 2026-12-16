@@ -12,7 +12,6 @@ import me.cedricrev.mseries.core.menu.Field;
 import me.cedricrev.mseries.core.menu.Menu;
 import me.cedricrev.mseries.core.player.Resolution;
 import me.cedricrev.mseries.core.text.Arg;
-import me.cedricrev.mseries.core.text.Text;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -41,13 +40,13 @@ public final class TrustMenus {
 
         Screen.Builder builder = Screen.builder("trust-list", "list", title)
                 .rows(4)
-                .body(Text.parse("<gray>Direct:</gray> <white><direct></white> <dark_gray>-</dark_gray> <gray>Inherited:</gray> <white><inh></white>",
+                .body(this.ctx.locales().get(player, "menus.trust.direct-direct-inherited-inh",
                         Arg.of("direct", direct.size()), Arg.of("inh", inherited.size())))
                 .button("add-player",
-                        Text.parse("<green>+ Add Player</green>"),
+                        this.ctx.locales().get(player, "menus.trust.add-player"),
                         List.of(
-                                Text.parse("<gray>Pick an online player, search, or trust everyone</gray>"),
-                                Text.parse("<dark_gray>/c add</dark_gray>")
+                                this.ctx.locales().get(player, "menus.trust.pick-an-online-player-search"),
+                                this.ctx.locales().get(player, "menus.common.hint-c-add")
                         ),
                         "trust", Material.EMERALD, "primary", -1,
                         p -> openAddPlayer(p, fresh));
@@ -55,8 +54,8 @@ public final class TrustMenus {
         if (fresh.isSubdivision()) {
             boolean restricted = fresh.inheritNothing();
             builder.button("restrict-subclaim",
-                    Text.parse(restricted ? "<yellow>Inherit Parent Trust: OFF</yellow>" : "<green>Inherit Parent Trust: ON</green>"),
-                    List.of(Text.parse("<gray>Toggle whether parent claim trust applies here</gray>")),
+                    this.ctx.locales().get(player, restricted ? "menus.trust.inherit-off" : "menus.trust.inherit-on"),
+                    List.of(this.ctx.locales().get(player, "menus.trust.toggle-whether-parent-claim-trust")),
                     "settings", restricted ? Material.REDSTONE_TORCH : Material.TORCH, "secondary", -1,
                     p -> {
                         this.ctx.claims().setInheritNothing(fresh.id(), !restricted);
@@ -68,11 +67,19 @@ public final class TrustMenus {
         for (Map.Entry<String, TrustLevel> entry : direct.entrySet()) {
             String targetKey = entry.getKey();
             TrustLevel level = entry.getValue();
-            String display = formatTarget(targetKey);
+            String display = formatTarget(player, targetKey);
+            if (level.includes(TrustLevel.MANAGE) && !this.ctx.claims().canOwn(player, fresh)) {
+                builder.info("direct-" + targetKey,
+                        this.ctx.locales().get(player, "menus.trust.direct-entry",
+                                Arg.of("name", display), Arg.of("level", this.ctx.trustLabel(player, level))),
+                        List.of(this.ctx.locales().get(player, "menus.trust.manager-locked")),
+                        "trust", Material.PLAYER_HEAD, "chip", -1);
+                continue;
+            }
             builder.button("direct-" + targetKey,
-                    Text.parse("<white><name></white> <gray>(<level>)</gray>",
+                    this.ctx.locales().get(player, "menus.trust.direct-entry",
                             Arg.of("name", display), Arg.of("level", this.ctx.trustLabel(player, level))),
-                    List.of(Text.parse("<yellow>Click to change or remove trust</yellow>")),
+                    List.of(this.ctx.locales().get(player, "menus.trust.click-to-change-or-remove")),
                     "trust", Material.PLAYER_HEAD, "tile", -1,
                     p -> openTierPicker(p, fresh, targetKey, display, level));
         }
@@ -83,24 +90,24 @@ public final class TrustMenus {
                 continue;
             }
             TrustLevel level = entry.getValue();
-            String display = formatTarget(targetKey);
+            String display = formatTarget(player, targetKey);
             builder.info("inherited-" + targetKey,
-                    Text.parse("<gray><name> (<level>)</gray>",
+                    this.ctx.locales().get(player, "menus.trust.inherited-entry",
                             Arg.of("name", display), Arg.of("level", this.ctx.trustLabel(player, level))),
-                    List.of(Text.parse("<dark_gray>Inherited from parent or Default Trust</dark_gray>")),
+                    List.of(this.ctx.locales().get(player, "menus.trust.inherited-from-parent-or-default")),
                     "trust", Material.PAPER, "chip", -1);
         }
 
-        if (!direct.isEmpty()) {
+        if (!direct.isEmpty() && this.ctx.claims().canOwn(player, fresh)) {
             builder.button("untrust-all",
-                    Text.parse("<red>Remove All Direct Trust</red>"),
-                    List.of(Text.parse("<gray>Clear everyone directly trusted in this claim</gray>")),
+                    this.ctx.locales().get(player, "menus.trust.remove-all-direct-trust"),
+                    List.of(this.ctx.locales().get(player, "menus.trust.clear-everyone-directly-trusted-in")),
                     "abandon", Material.BARRIER, "danger", -1,
                     p -> confirmUntrustAll(p, fresh));
         }
 
         builder.button("back",
-                Text.parse("<gray>Back</gray>"),
+                this.ctx.locales().get(player, "menus.common.back"),
                 List.of(),
                 "back", Material.ARROW, "back", -1,
                 p -> this.controller.openClaimDetail(p, fresh));
@@ -111,42 +118,42 @@ public final class TrustMenus {
     public void openGlobalTrust(Player player) {
         Map<String, TrustLevel> global = this.ctx.claims().playerData(player.getUniqueId()).globalTrust();
         Screen.Builder builder = Screen.builder("default-trust", "list",
-                        Text.parse("<gold>Default Trust (All Claims)</gold>"))
+                        this.ctx.locales().get(player, "menus.trust.default-trust-all-claims"))
                 .rows(4)
-                .body(Text.parse("<gray>Players here are automatically trusted in all of your claims.</gray>"))
+                .body(this.ctx.locales().get(player, "menus.trust.players-here-are-automatically-trusted"))
                 .button("add-player",
-                        Text.parse("<green>+ Add Player</green>"),
-                        List.of(Text.parse("<gray>Pick an online player or search by name</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.add-player"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.pick-an-online-player-or")),
                         "trust", Material.EMERALD, "primary", -1,
                         p -> openAddPlayer(p, null));
 
         for (Map.Entry<String, TrustLevel> entry : global.entrySet()) {
             String targetKey = entry.getKey();
             TrustLevel level = entry.getValue();
-            String display = formatTarget(targetKey);
+            String display = formatTarget(player, targetKey);
             builder.button("global-" + targetKey,
-                    Text.parse("<white><name></white> <gray>(<level>)</gray>",
+                    this.ctx.locales().get(player, "menus.trust.direct-entry",
                             Arg.of("name", display), Arg.of("level", this.ctx.trustLabel(player, level))),
-                    List.of(Text.parse("<yellow>Click to change or remove</yellow>")),
+                    List.of(this.ctx.locales().get(player, "menus.trust.click-to-change-or-remove-default")),
                     "trust", Material.PLAYER_HEAD, "tile", -1,
                     p -> openTierPicker(p, null, targetKey, display, level));
         }
 
         if (!global.isEmpty()) {
             builder.button("clear-global",
-                    Text.parse("<red>Clear All Default Trust</red>"),
+                    this.ctx.locales().get(player, "menus.trust.clear-all-default-trust"),
                     List.of(),
                     "abandon", Material.BARRIER, "danger", -1,
                     p -> {
                         this.ctx.claims().clearGlobalTrust(p.getUniqueId());
-                        this.ctx.locales().send(p, "trust.revoked-all", Arg.of("claim", "Default Trust"));
+                        this.ctx.locales().send(p, "trust.revoked-all", Arg.of("claim", this.ctx.locales().raw(p, "menus.trust.default-scope")));
                         this.ctx.playSound(p, "trust-updated");
                         openGlobalTrust(p);
                     });
         }
 
         builder.button("back",
-                Text.parse("<gray>Back</gray>"),
+                this.ctx.locales().get(player, "menus.common.back"),
                 List.of(),
                 "back", Material.ARROW, "back", -1,
                 this.controller::openHub);
@@ -155,21 +162,21 @@ public final class TrustMenus {
     }
 
     public void openAddPlayer(Player player, Claim claim) {
-        String scope = claim == null ? "Default Trust" : this.ctx.claimLabel(claim);
+        String scope = claim == null ? this.ctx.locales().raw(player, "menus.trust.default-scope") : this.ctx.claimLabel(claim);
         Screen.Builder builder = Screen.builder("add-player", "list",
-                        Text.parse("<gold>Add Player: <scope></gold>", Arg.of("scope", scope)))
+                        this.ctx.locales().get(player, "menus.trust.add-player-scope", Arg.of("scope", scope)))
                 .rows(4)
-                .body(Text.parse("<gray>Search for any player or pick someone online below.</gray>"))
+                .body(this.ctx.locales().get(player, "menus.trust.search-for-any-player-or"))
                 .button("search-player",
-                        Text.parse("<aqua>Search Player</aqua>"),
-                        List.of(Text.parse("<gray>Type a player name to find online or offline players</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.search-player"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.type-a-player-name-to")),
                         "nearby", Material.COMPASS, "primary", -1,
                         p -> openSearchForm(p, claim))
                 .button("trust-public",
-                        Text.parse("<yellow>Public (Everyone)</yellow>"),
-                        List.of(Text.parse("<gray>Set access for all players on the server</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.public-everyone"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.set-access-for-all-players")),
                         "trust", Material.GLOBE_BANNER_PATTERN, "secondary", -1,
-                        p -> openTierPicker(p, claim, "public", "Public", currentLevel(p, claim, "public")));
+                        p -> openTierPicker(p, claim, "public", publicLabel(p), currentLevel(p, claim, "public")));
 
         List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
         online.removeIf(other -> other.getUniqueId().equals(player.getUniqueId()));
@@ -180,17 +187,17 @@ public final class TrustMenus {
             String key = other.getUniqueId().toString().toLowerCase(Locale.ROOT);
             TrustLevel current = currentLevel(player, claim, key);
             builder.button("online-" + key,
-                    Text.parse("<white><name></white>", Arg.of("name", name)),
+                    this.ctx.locales().get(player, "menus.trust.player-name-line", Arg.of("name", name)),
                     List.of(current == TrustLevel.NONE
-                            ? Text.parse("<gray>Click to pick a trust level</gray>")
-                            : Text.parse("<green>Current: <level></green>",
+                            ? this.ctx.locales().get(player, "menus.trust.click-to-pick-a-trust")
+                            : this.ctx.locales().get(player, "menus.trust.current-level",
                                     Arg.of("level", this.ctx.trustLabel(player, current)))),
                     "trust", Material.PLAYER_HEAD, "tile", -1,
                     p -> openTierPicker(p, claim, key, name, current));
         }
 
         builder.button("back",
-                Text.parse("<gray>Back</gray>"),
+                this.ctx.locales().get(player, "menus.common.back"),
                 List.of(),
                 "back", Material.ARROW, "back", -1,
                 p -> {
@@ -205,13 +212,13 @@ public final class TrustMenus {
     }
 
     private void openSearchForm(Player player, Claim claim) {
-        Menu form = Menu.form(Text.parse("<gold>Search Player</gold>"))
-                .body(Text.parse("<gray>Enter a player name (or part of a name) to search.</gray>"))
-                .field(Field.text("query", Text.parse("<white>Player Name</white>"))
+        Menu form = Menu.form(this.ctx.locales().get(player, "menus.trust.search-form-title"))
+                .body(this.ctx.locales().get(player, "menus.trust.enter-a-player-name-or"))
+                .field(Field.text("query", this.ctx.locales().get(player, "menus.trust.player-name"))
                         .range(1, 32)
-                        .placeholder(Text.parse("<gray>Type a name...</gray>")))
-                .submit(Text.parse("<green>Search</green>"), (p, response) -> handleSearch(p, claim, response.text("query")))
-                .cancel(Text.parse("<gray>Cancel</gray>"))
+                        .placeholder(this.ctx.locales().get(player, "menus.trust.type-a-name")))
+                .submit(this.ctx.locales().get(player, "menus.trust.search"), (p, response) -> handleSearch(p, claim, response.text("query")))
+                .cancel(this.ctx.locales().get(player, "menus.common.cancel"))
                 .build();
         this.ctx.screens().openForm(player, form);
     }
@@ -219,7 +226,7 @@ public final class TrustMenus {
     private void handleSearch(Player player, Claim claim, String query) {
         String needle = query.trim().toLowerCase(Locale.ROOT);
         if (needle.equals("public") || needle.equals("everyone") || needle.equals("*")) {
-            openTierPicker(player, claim, "public", "Public", currentLevel(player, claim, "public"));
+            openTierPicker(player, claim, "public", publicLabel(player), currentLevel(player, claim, "public"));
             return;
         }
         List<Player> partialOnline = new ArrayList<>();
@@ -260,22 +267,22 @@ public final class TrustMenus {
 
     private void openSearchMatches(Player player, Claim claim, String query, List<Player> matches) {
         Screen.Builder builder = Screen.builder("search-results", "list",
-                        Text.parse("<gold>Results: <q></gold>", Arg.of("q", query)))
+                        this.ctx.locales().get(player, "menus.trust.results-q", Arg.of("q", query)))
                 .rows(3)
-                .body(Text.parse("<gray>Found <count> matching online players.</gray>", Arg.of("count", matches.size())));
+                .body(this.ctx.locales().get(player, "menus.trust.found-count-matching-online-players", Arg.of("count", matches.size())));
 
         for (Player match : matches) {
             String key = match.getUniqueId().toString().toLowerCase(Locale.ROOT);
             String name = this.ctx.displayName(match.getUniqueId());
             builder.button("match-" + key,
-                    Text.parse("<white><name></white>", Arg.of("name", name)),
-                    List.of(Text.parse("<yellow>Click to set trust level</yellow>")),
+                    this.ctx.locales().get(player, "menus.trust.player-name-line", Arg.of("name", name)),
+                    List.of(this.ctx.locales().get(player, "menus.trust.click-to-set-trust-level")),
                     "trust", Material.PLAYER_HEAD, "tile", -1,
                     p -> openTierPicker(p, claim, key, name, currentLevel(p, claim, key)));
         }
 
         builder.button("back",
-                Text.parse("<gray>Back</gray>"),
+                this.ctx.locales().get(player, "menus.common.back"),
                 List.of(),
                 "back", Material.ARROW, "back", -1,
                 p -> openAddPlayer(p, claim));
@@ -284,43 +291,43 @@ public final class TrustMenus {
     }
 
     private void openTierPicker(Player player, Claim claim, String targetKey, String displayName, TrustLevel current) {
+        if (claim != null && !this.ctx.claims().canChangeTrust(player, claim, targetKey, TrustLevel.BUILD)) {
+            this.ctx.locales().send(player, "trust.manager-limit");
+            this.ctx.playSound(player, "action-denied");
+            return;
+        }
         Screen.Builder builder = Screen.builder("trust-tier", "detail",
-                        Text.parse("<gold>Trust: <name></gold>", Arg.of("name", displayName)))
+                        this.ctx.locales().get(player, "menus.trust.trust-name", Arg.of("name", displayName)))
                 .rows(3)
-                .body(Text.parse("<gray>Current level:</gray> <white><level></white>",
+                .body(this.ctx.locales().get(player, "menus.trust.current-level-level",
                         Arg.of("level", this.ctx.trustLabel(player, current))))
                 .button("tier-build",
-                        Text.parse("<green>Builder</green>"),
-                        List.of(Text.parse("<gray>Build, break, containers, doors, switches</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.builder"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.build-break-containers-doors-switches")),
                         "trust", Material.IRON_PICKAXE, current == TrustLevel.BUILD ? "tab-selected" : "primary", 10,
                         p -> applyTrust(p, claim, targetKey, displayName, TrustLevel.BUILD))
                 .button("tier-container",
-                        Text.parse("<aqua>Container</aqua>"),
-                        List.of(Text.parse("<gray>Chests, furnaces, signs, animals, doors</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.container"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.chests-furnaces-signs-animals-doors")),
                         "trust", Material.CHEST, current == TrustLevel.CONTAINER ? "tab-selected" : "tile", 11,
                         p -> applyTrust(p, claim, targetKey, displayName, TrustLevel.CONTAINER))
                 .button("tier-access",
-                        Text.parse("<yellow>Visitor</yellow>"),
-                        List.of(Text.parse("<gray>Doors, buttons, switches, beds, boats</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.visitor"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.doors-buttons-switches-beds-boats")),
                         "trust", Material.OAK_DOOR, current == TrustLevel.ACCESS ? "tab-selected" : "tile", 12,
                         p -> applyTrust(p, claim, targetKey, displayName, TrustLevel.ACCESS))
-                .button("tier-manage",
-                        Text.parse("<light_purple>Manager</light_purple>"),
-                        List.of(Text.parse("<gray>Builder + manage trust and subdivisions</gray>")),
-                        "trust", Material.GOLDEN_HELMET, current == TrustLevel.MANAGE ? "tab-selected" : "tile", 13,
-                        p -> applyTrust(p, claim, targetKey, displayName, TrustLevel.MANAGE))
                 .button("tier-neighbor",
-                        Text.parse("<blue>Neighbor</blue>"),
-                        List.of(Text.parse("<gray>Allow claiming right next to your border</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.neighbor"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.allow-claiming-right-next-to")),
                         "subdivisions", Material.OAK_FENCE_GATE, current == TrustLevel.NEIGHBOR ? "tab-selected" : "secondary", 14,
                         p -> applyTrust(p, claim, targetKey, displayName, TrustLevel.NEIGHBOR))
                 .button("tier-none",
-                        Text.parse("<red>Remove Trust</red>"),
-                        List.of(Text.parse("<gray>Revoke all direct access</gray>")),
+                        this.ctx.locales().get(player, "menus.trust.remove-trust"),
+                        List.of(this.ctx.locales().get(player, "menus.trust.revoke-all-direct-access")),
                         "abandon", Material.BARRIER, "danger", 16,
                         p -> applyTrust(p, claim, targetKey, displayName, TrustLevel.NONE))
                 .button("back",
-                        Text.parse("<gray>Back</gray>"),
+                        this.ctx.locales().get(player, "menus.common.back"),
                         List.of(),
                         "back", Material.ARROW, "back", 22,
                         p -> {
@@ -331,11 +338,24 @@ public final class TrustMenus {
                             }
                         });
 
+        if (claim == null || this.ctx.claims().canOwn(player, claim)) {
+            builder.button("tier-manage",
+                    this.ctx.locales().get(player, "menus.trust.manager"),
+                    List.of(this.ctx.locales().get(player, "menus.trust.builder-manage-trust-and-subdivisions")),
+                    "trust", Material.GOLDEN_HELMET, current == TrustLevel.MANAGE ? "tab-selected" : "tile", 13,
+                    p -> applyTrust(p, claim, targetKey, displayName, TrustLevel.MANAGE));
+        }
+
         this.ctx.screens().openChained(player, builder::build);
     }
 
     private void applyTrust(Player player, Claim claim, String targetKey, String displayName, TrustLevel level) {
-        String scope = claim == null ? "Default Trust" : this.ctx.claimLabel(claim);
+        if (claim != null && !this.ctx.claims().canChangeTrust(player, claim, targetKey, level)) {
+            this.ctx.locales().send(player, "trust.manager-limit");
+            this.ctx.playSound(player, "action-denied");
+            return;
+        }
+        String scope = claim == null ? this.ctx.locales().raw(player, "menus.trust.default-scope") : this.ctx.claimLabel(claim);
         if (claim == null) {
             this.ctx.claims().setGlobalTrust(player.getUniqueId(), targetKey, level);
         } else {
@@ -363,11 +383,15 @@ public final class TrustMenus {
         this.ctx.screens().openConfirm(
                 player,
                 "untrust-all",
-                Text.parse("<red>Remove All Trust?</red>"),
-                Text.parse("<gray>Clear all directly trusted players in <white><name></white>?</gray>", Arg.of("name", name)),
-                Text.parse("<red>Yes, Clear All</red>"),
-                Text.parse("<gray>Cancel</gray>"),
+                this.ctx.locales().get(player, "menus.trust.remove-all-trust"),
+                this.ctx.locales().get(player, "menus.trust.clear-all-directly-trusted-players", Arg.of("name", name)),
+                this.ctx.locales().get(player, "menus.trust.yes-clear-all"),
+                this.ctx.locales().get(player, "menus.common.cancel"),
                 p -> {
+                    if (!this.ctx.claims().canOwn(p, claim)) {
+                        this.ctx.locales().send(p, "trust.manager-limit");
+                        return;
+                    }
                     this.ctx.claims().clearTrust(claim.id());
                     this.ctx.locales().send(p, "trust.revoked-all", Arg.of("claim", name));
                     this.ctx.playSound(p, "trust-updated");
@@ -385,9 +409,13 @@ public final class TrustMenus {
         return claim.directTrustFor(key);
     }
 
-    private String formatTarget(String targetKey) {
+    private String publicLabel(Player viewer) {
+        return this.ctx.locales().raw(viewer, "menus.trust.public-label");
+    }
+
+    private String formatTarget(Player viewer, String targetKey) {
         if ("public".equalsIgnoreCase(targetKey)) {
-            return "Public";
+            return publicLabel(viewer);
         }
         try {
             return this.ctx.displayName(UUID.fromString(targetKey));

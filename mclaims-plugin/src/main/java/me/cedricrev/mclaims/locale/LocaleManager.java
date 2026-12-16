@@ -3,6 +3,7 @@ package me.cedricrev.mclaims.locale;
 import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
@@ -55,31 +56,39 @@ public final class LocaleManager implements AutoCloseable {
         if (this.plugin == null) {
             return;
         }
-        if (!this.langDir.exists()) {
-            this.langDir.mkdirs();
+        File dataDir = this.plugin.getDataFolder();
+        if (!dataDir.exists()) {
+            dataDir.mkdirs();
         }
-        File defaultFile = new File(this.langDir, "en_us.yml");
-        if (!defaultFile.exists()) {
-            this.plugin.saveResource("lang/en_us.yml", false);
+        File messagesFile = new File(dataDir, "messages.yml");
+        File legacyFile = new File(this.langDir, "en_us.yml");
+        if (!messagesFile.exists()) {
+            if (legacyFile.exists()) {
+                try {
+                    Files.copy(legacyFile.toPath(), messagesFile.toPath());
+                } catch (Exception e) {
+                    this.plugin.getLogger().warning("Could not migrate lang/en_us.yml to messages.yml: " + e.getMessage());
+                }
+            }
+            if (!messagesFile.exists()) {
+                this.plugin.saveResource("messages.yml", false);
+            }
         }
-        Map<String, String> bundledDefault = readBundledDefaults("lang/en_us.yml");
+        Map<String, String> bundledDefault = readBundledDefaults("messages.yml");
         Map<String, Map<String, String>> loaded = new HashMap<>();
+        Map<String, String> merged = new HashMap<>(bundledDefault);
+        merged.putAll(flatten(YamlConfiguration.loadConfiguration(messagesFile)));
+        loaded.put("en_us", Map.copyOf(merged));
         File[] files = this.langDir.listFiles((dir, name) -> name.endsWith(".yml"));
         if (files != null) {
             for (File file : files) {
                 String code = normalizeLocale(file.getName().substring(0, file.getName().length() - 4));
-                YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-                Map<String, String> flat = flatten(yaml);
                 if (code.equals("en_us")) {
-                    Map<String, String> merged = new HashMap<>(bundledDefault);
-                    merged.putAll(flat);
-                    loaded.put(code, Map.copyOf(merged));
-                } else {
-                    loaded.put(code, flat);
+                    continue;
                 }
+                loaded.put(code, flatten(YamlConfiguration.loadConfiguration(file)));
             }
         }
-        loaded.putIfAbsent("en_us", bundledDefault);
         this.bundles = Map.copyOf(loaded);
     }
 
