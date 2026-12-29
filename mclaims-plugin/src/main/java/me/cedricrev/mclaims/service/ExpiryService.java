@@ -92,6 +92,7 @@ public final class ExpiryService {
         }
         int chestArea = chestClaimMaxArea();
         if (rules.chestClaimDays() > 0 && claim.bounds().area() <= chestArea
+                && this.claims.claimsOf(ownerId).size() == 1
                 && idleMs >= rules.chestClaimDays() * DAY_MS) {
             return true;
         }

@@ -134,6 +134,35 @@ final class GpImporterTest {
     }
 
     @Test
+    void claimsInWorldsThatAreGoneAreNotImported() throws Exception {
+        UUID owner = UUID.randomUUID();
+        UUID friend = UUID.randomUUID();
+        UUID manager = UUID.randomUUID();
+        Path gpDir = createGpFixture(owner, friend, manager);
+        Files.writeString(gpDir.resolve("ClaimData").resolve("7.yml"),
+                "Lesser Boundary Corner: old_resource;0;60;0\n"
+                        + "Greater Boundary Corner: old_resource;99;60;99\n"
+                        + "Owner: " + owner + "\n"
+                        + "Builders: []\n"
+                        + "Containers: []\n"
+                        + "Accessors: []\n"
+                        + "Managers: []\n"
+                        + "Parent Claim ID: -1\n"
+                        + "inheritNothing: false\n",
+                StandardCharsets.UTF_8);
+
+        Settings settings = loadSettings();
+        ClaimService claims = new ClaimService(() -> settings, null, null, null);
+        GpImporter importer = new GpImporter(claims, null, world -> world.equals("world"));
+
+        ClaimImporter.ImportReport report = importer.run(new ClaimImporter.ImportOptions(gpDir, false, false));
+        assertFalse(report.aborted());
+        assertEquals(3, report.claimsImported());
+        assertTrue(claims.claimById(7L).isEmpty());
+        assertEquals(claims.claimById(0L).orElseThrow().bounds().area(), claims.usedBlocks(owner));
+    }
+
+    @Test
     void liveImportAndReload() throws Exception {
         UUID owner = UUID.randomUUID();
         UUID friend = UUID.randomUUID();
@@ -182,6 +211,8 @@ final class GpImporterTest {
 
             Claim c12 = reader.claimById(12L).orElseThrow();
             assertEquals(0L, c12.parentId());
+            assertEquals(owner, c12.ownerId());
+            assertFalse(c12.isAdminClaim());
             assertTrue(c12.inheritNothing());
             assertEquals(TrustLevel.CONTAINER, c12.directTrustFor(Claim.PUBLIC_TARGET));
             assertEquals(TrustLevel.CONTAINER, reader.effectiveTrust(friend, c12));

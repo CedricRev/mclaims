@@ -121,4 +121,52 @@ final class AccrualAndExpiryTest {
         assertTrue(claims.claimById(activeClaim.id()).isPresent());
         assertTrue(claims.claimById(adminClaim.id()).isPresent());
     }
+
+    @Test
+    void smallClaimOfOwnerWithOtherClaimsIsNotTreatedAsChestClaim() {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(
+                AccrualAndExpiryTest.class.getResourceAsStream("/config.yml"), StandardCharsets.UTF_8));
+        yaml.set("expiration.chest-claim-days", 30);
+        yaml.set("claims.min-area", 1);
+        yaml.set("expiration.inactive-days", 0);
+        yaml.set("expiration.unused-claim-days", 0);
+        Settings settings = Settings.load(yaml);
+        ClaimService claims = new ClaimService(() -> settings, null, null, null);
+        ExpiryService expiry = new ExpiryService(null, claims, () -> settings, null);
+
+        UUID baseOwner = UUID.randomUUID();
+        UUID newcomer = UUID.randomUUID();
+        Claim chestClaim = claims.createTopLevelClaim(baseOwner,
+                ClaimBounds.of2d("world", 0, 0, 8, 8, 0, 319), false, false, baseOwner).claim();
+        Claim baseClaim = claims.createTopLevelClaim(baseOwner,
+                ClaimBounds.of2d("world", 100, 100, 140, 140, 0, 319), false, false, baseOwner).claim();
+        Claim newcomerClaim = claims.createTopLevelClaim(newcomer,
+                ClaimBounds.of2d("world", 300, 300, 308, 308, 0, 319), false, false, newcomer).claim();
+
+        long now = System.currentTimeMillis();
+        claims.playerData(baseOwner).setLastSeen(now - 40L * 86_400_000L);
+        claims.playerData(newcomer).setLastSeen(now - 40L * 86_400_000L);
+
+        assertEquals(1, expiry.sweep(now));
+        assertTrue(claims.claimById(chestClaim.id()).isPresent());
+        assertTrue(claims.claimById(baseClaim.id()).isPresent());
+        assertTrue(claims.claimById(newcomerClaim.id()).isEmpty());
+    }
+
+    @Test
+    void handMadeMinimumSizeClaimIsNotTreatedAsChestClaim() {
+        Settings settings = Settings.load(YamlConfiguration.loadConfiguration(new InputStreamReader(
+                AccrualAndExpiryTest.class.getResourceAsStream("/config.yml"), StandardCharsets.UTF_8)));
+        ClaimService claims = new ClaimService(() -> settings, null, null, null);
+        ExpiryService expiry = new ExpiryService(null, claims, () -> settings, null);
+        UUID owner = UUID.randomUUID();
+        Claim claim = claims.createTopLevelClaim(owner,
+                ClaimBounds.of2d("world", 0, 0, 10, 10, 0, 319), false, false, owner).claim();
+
+        long now = System.currentTimeMillis();
+        claims.playerData(owner).setLastSeen(now - 40L * 86_400_000L);
+
+        assertEquals(0, expiry.sweep(now));
+        assertTrue(claims.claimById(claim.id()).isPresent());
+    }
 }

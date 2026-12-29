@@ -156,4 +156,15 @@ final class ClaimServiceTest {
         assertEquals(StandingState.Kind.ADMIN_CLAIM, adminState.kind());
         assertEquals(StandingState.ClaimKind.ADMIN_2D, adminState.claimKind());
     }
+
+    @Test
+    void autoChestClaimWithDefaultConfigIsNotTooSmall() {
+        Settings settings = loadSettings(0);
+        ClaimService claims = new ClaimService(() -> settings, null, null, null);
+        UUID newcomer = UUID.randomUUID();
+        int radius = AutoChestClaimListener.effectiveRadius(settings.claims());
+        ClaimBounds bounds = ClaimBounds.around("world", 0, 0, radius, 59, 319);
+        assertTrue(claims.createTopLevelClaim(newcomer, bounds, false, true, newcomer).isSuccess());
+        assertEquals(1, claims.claimsOf(newcomer).size());
+    }
 }

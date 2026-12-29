@@ -83,6 +83,10 @@ public final class SettingsMenus {
                     "settings", current ? Material.LIME_DYE : Material.GRAY_DYE,
                     current ? "tab-selected" : "tile", -1,
                     p -> {
+                        if (!this.ctx.canManage(p, fresh)) {
+                            this.ctx.locales().send(p, "general.not-owner");
+                            return;
+                        }
                         this.ctx.claims().setFlag(fresh.id(), flag, !current);
                         this.ctx.playSound(p, "trust-updated");
                         openSettings(p, fresh);
@@ -149,6 +153,10 @@ public final class SettingsMenus {
                         .range(0, maxLen)
                         .initial(existing == null ? "" : existing))
                 .submit(this.ctx.locales().get(player, "menus.settings.save"), (p, response) -> {
+                    if (!this.ctx.canManage(p, claim)) {
+                        this.ctx.locales().send(p, "general.not-owner");
+                        return;
+                    }
                     String text = response.text("message").trim();
                     if (isGreeting) {
                         this.ctx.claims().setGreeting(claim.id(), text.isEmpty() ? null : text);

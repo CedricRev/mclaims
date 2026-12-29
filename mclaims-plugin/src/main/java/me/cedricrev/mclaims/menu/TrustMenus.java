@@ -58,6 +58,10 @@ public final class TrustMenus {
                     List.of(this.ctx.locales().get(player, "menus.trust.toggle-whether-parent-claim-trust")),
                     "settings", restricted ? Material.REDSTONE_TORCH : Material.TORCH, "secondary", -1,
                     p -> {
+                        if (!this.ctx.canManage(p, fresh)) {
+                            this.ctx.locales().send(p, "general.not-owner");
+                            return;
+                        }
                         this.ctx.claims().setInheritNothing(fresh.id(), !restricted);
                         this.ctx.playSound(p, "trust-updated");
                         openClaimTrust(p, fresh);

@@ -45,6 +45,7 @@ import me.cedricrev.mseries.core.menu.Menus;
 import me.cedricrev.mseries.core.player.NameResolver;
 import me.cedricrev.mseries.core.scheduler.Scheduler;
 import me.cedricrev.mseries.core.storage.Storage;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
@@ -282,7 +283,8 @@ public final class MClaimsPlugin extends JavaPlugin {
                 () -> {
                     this.standingTracker.invalidateAll();
                     this.hookRegistry.blueMap().syncAll();
-                }
+                },
+                world -> Bukkit.getWorld(world) != null
         );
         java.nio.file.Path pluginsDir = getDataFolder().toPath().toAbsolutePath().getParent();
         AdminCommands adminCmds = new AdminCommands(

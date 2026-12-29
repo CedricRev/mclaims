@@ -32,6 +32,11 @@ public final class ClaimMenus {
             this.controller.openHub(player);
             return;
         }
+        if (!this.ctx.canManage(player, fresh)) {
+            this.ctx.locales().send(player, "general.not-owner");
+            this.ctx.playSound(player, "action-denied");
+            return;
+        }
         String name = this.ctx.claimLabel(fresh);
         String worldName = this.ctx.settings().worldDisplayName(fresh.bounds().world());
         String kindLabel = this.ctx.locales().raw(player, fresh.isSubdivision()

@@ -25,6 +25,8 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.raid.RaidTriggerEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
+import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -136,6 +138,32 @@ public final class EntityProtectionListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onStorageVehiclePush(VehicleEntityCollisionEvent event) {
+        Vehicle vehicle = event.getVehicle();
+        if (!(vehicle instanceof InventoryHolder)) {
+            return;
+        }
+        Player pusher = pushingPlayer(event.getEntity());
+        if (pusher != null && !this.guard.checkSilent(pusher, vehicle.getLocation(), TrustLevel.CONTAINER)) {
+            event.setCancelled(true);
+        }
+    }
+
+    private static Player pushingPlayer(Entity entity) {
+        if (entity instanceof Player player) {
+            return player;
+        }
+        if (entity != null) {
+            for (Entity passenger : entity.getPassengers()) {
+                if (passenger instanceof Player player) {
+                    return player;
+                }
+            }
+        }
+        return null;
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onVehicleDestroy(VehicleDestroyEvent event) {
         Entity attackerEntity = event.getAttacker();
         if (attackerEntity == null) {
@@ -146,7 +174,7 @@ public final class EntityProtectionListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onEnderPearlTeleport(PlayerTeleportEvent event) {
         if (event.getCause() != PlayerTeleportEvent.TeleportCause.ENDER_PEARL) {
             return;

@@ -44,7 +44,7 @@ public final class AutoChestClaimListener implements Listener {
             return;
         }
         Settings settings = this.settingsSupplier.get();
-        int radius = settings.claims().autoChestClaimRadius();
+        int radius = effectiveRadius(settings.claims());
         if (radius <= 0) {
             return;
         }
@@ -83,5 +83,16 @@ public final class AutoChestClaimListener implements Listener {
                 VersionSafe.playSound(player, sound);
             }
         }
+    }
+
+    public static int effectiveRadius(Settings.ClaimRules rules) {
+        int radius = rules.autoChestClaimRadius();
+        if (radius <= 0) {
+            return 0;
+        }
+        while (radius * 2 + 1 < rules.minWidth() || (long) (radius * 2 + 1) * (radius * 2 + 1) < rules.minArea()) {
+            radius++;
+        }
+        return radius;
     }
 }

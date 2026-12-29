@@ -91,6 +91,12 @@ public final class ClaimService {
             }
             topLevel.forEach(this.index::add);
             children.forEach(this.index::add);
+            for (Claim child : children) {
+                UUID rootOwner = this.index.rootOf(child).ownerId();
+                if (child.ownerId() == null && rootOwner != null) {
+                    this.index.updateOwner(child, null, rootOwner);
+                }
+            }
 
             long storedNext = nextIdFuture.join();
             this.nextClaimId.set(Math.max(storedNext, maxId + 1L));
@@ -718,6 +724,9 @@ public final class ClaimService {
         }
         if (canOwn(player, claim)) {
             return true;
+        }
+        if (!effectiveTrust(player.getUniqueId(), claim).includes(TrustLevel.MANAGE)) {
+            return false;
         }
         if (level != null && level.includes(TrustLevel.MANAGE)) {
             return false;
